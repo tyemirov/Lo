@@ -1,5 +1,6 @@
 #include "cli-entry.h"
 #include "lo_device_driver.h"
+#include "serve-ready.h"
 typedef __UINT64_TYPE__ U64;
 typedef __UINTPTR_TYPE__ Thread;
 typedef __SIZE_TYPE__ Size;
@@ -30,7 +31,6 @@ extern long write(int,const void *,Size);
 extern int close(int);
 extern int shutdown(int,int);
 extern int poll(void *,unsigned long,int);
-extern int pipe(int *);
 extern int dup2(int,int);
 extern int kill(int,int);
 extern int getpid(void);
@@ -63,22 +63,6 @@ static int settled(U64 contexts,U64 values,U64 *observed){
    stable=live==previous?stable+1:1;if(stable==2){*observed=live;return 1;}
   }else stable=0;
   previous=live;poll(0,0,10);
- }
- return 0;
-}
-struct ReadyPoll{int descriptor;short events,revents;};
-static int ready(int descriptor){
- char buffer[4096];Size size=0;
- /* The public readiness line is emitted before any client connects. */
- for(unsigned attempt=0;attempt<500 && size<sizeof(buffer);++attempt){
-  struct ReadyPoll event={descriptor,1,0};if(poll(&event,1,10)<0)return 0;
-  if(!event.revents)continue;
-  if(read(descriptor,buffer+size,1)!=1)return 0;
-  if(buffer[size++]=='\n'){
-   const char expected[]="\"status\":\"ready\"";
-   for(Size start=0;start+sizeof(expected)-1<=size;++start){unsigned index=0;while(index<sizeof(expected)-1 && buffer[start+index]==expected[index])++index;if(index==sizeof(expected)-1)return 1;}
-   return 0;
-  }
  }
  return 0;
 }

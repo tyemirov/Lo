@@ -1,5 +1,6 @@
 #include "cli-entry.h"
 #include "lo_host_observer.h"
+#include "serve-ready.h"
 extern void lo_observation_handler(Context *, const Value **, uint64_t, uint64_t, ResultSlot *);
 static int rejected_providers;
 static int supplied_clock(uintptr_t user, LoClockMetadata *metadata) { (void)user; (void)metadata; return 0; }
@@ -24,7 +25,6 @@ extern long write(int,const void *,Size);
 extern int close(int);
 extern int shutdown(int,int);
 extern int poll(void *,unsigned long,int);
-extern int open(const char *,int,...);
 extern int dup2(int,int);
 extern int kill(int,int);
 extern int getpid(void);
@@ -38,11 +38,12 @@ extern int ioctl(int,unsigned long,...);
 static int service_status=99;
 static void *service(void *unused){(void)unused;const char *args[]={"lifetime","serve","--listen","34481","--format","json"};service_status=lo_cli_main(6,args,0);return 0;}
 static int body(int descriptor){char buffer[65536];Size n=0;for(;;){if(n==sizeof(buffer))return 1;long count=read(descriptor,buffer+n,1);if(count!=1)return 2;n++;if(n>=4&&buffer[n-4]=='\r'&&buffer[n-3]=='\n'&&buffer[n-2]=='\r'&&buffer[n-1]=='\n')break;}char payload[2];for(unsigned i=0;i<2;i++){if(read(descriptor,payload+i,1)!=1)return 3;}return payload[0]!='o'||payload[1]!='k';}
-int main(void){int null=open("/dev/null",1);if(null<0||dup2(null,1)<0)return 73;close(null);
+int main(void){int readiness[2];if(pipe(readiness)||dup2(readiness[1],1)<0)return 73;close(readiness[1]);
 #if !defined(__APPLE__)
  int control=socket(2,2,0);if(control<0)return 70;unsigned char interface_request[40]={0};interface_request[0]='l';interface_request[1]='o';if(ioctl(control,0x8913UL,interface_request))return 71;interface_request[16]|=1;if(ioctl(control,0x8914UL,interface_request))return 72;close(control);
 #endif
  Thread worker;if(pthread_create(&worker,0,service,0))return 1;
+ if(!ready(readiness[0]))return 74;
  struct Address address={0};
 #if defined(__APPLE__)
  address.length=16;
