@@ -2421,3 +2421,34 @@ The [Metal implementation plan](docs/metal-backend-plan.md) owns the planned bac
   Status:
   Completed November 2, 2026. The Go runtime packages and obsolete C bootstrap are removed. Independent review and final local `make ci` passed.
   The shared I018 final checkpoint passed.
+
+- [x] [I019] (P1) Limit the hosted workflow to focused checks
+  Goal:
+  Keep full CI under explicit user or delivery authority.
+
+  Current state:
+  The hosted workflow `.github/workflows/ci.yml` runs `make ci` for every push and pull request.
+  The [core policy](.mprlab/POLICY.md) reserves full CI for authorized delivery or an explicit user request.
+  The Governor check reports this workflow as an error.
+  A pull-request branch starts the same gate twice. One such push run took 88 minutes on November 26, 2026.
+
+  Requirements:
+  - Run a focused unit suite for pushes and pull requests.
+  - Select the suite and its triggers without duplicate runs for one commit.
+  - Keep `make ci` available for an explicit request and for the F042 delivery phases.
+  - Avoid native toolchain preparation when the selected suite does not use it.
+
+  Deliverables:
+  - Update the workflow and the documents that describe its scope.
+
+  Validation:
+  - Verify that the Governor check reports no workflow error.
+  - Verify that one pull-request commit starts one run and that a failing unit test fails that run.
+
+  Completed December 22, 2026.
+  The [unit test workflow](.github/workflows/unit-tests.yml) replaces the full CI workflow. It runs `make lint` and `make test` for each pull request and each push to `master`.
+  `make test` is now the unit suite. It needs no prepared native toolchain and no longer runs the integration tests.
+  `make ci` is unchanged and runs outside GitHub Actions.
+  The suite omits `internal/testsession`, `tools/filebench`, and two native benchmark test files because they test native execution or real process groups.
+  The distribution package tests use prepared inputs only when `LO_NATIVE_PREPARATION` is set.
+  The Governor check reports no workflow error. Forced Go and Python test failures stopped `make test` with a nonzero status.

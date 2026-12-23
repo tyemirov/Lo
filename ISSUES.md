@@ -8,7 +8,7 @@ Each track below lists its issues in dependency order. Tracks can proceed indepe
 
 | Track | Priority | Next issue | Sequence |
 | --- | --- | --- | --- |
-| Build and CI health | P1 | I019 | I019, B010 |
+| Build and CI health | P1 | B010 | B010 |
 | Self-contained compiler and delivery | P0, P1 | F038 | F038, F039, F040, F041, F037, F042 |
 | NVIDIA training | P1, P2 | P010 | P010, F009, F010, I001, F011 |
 | Application language | P2 | P006 | P006, F018, F019, F020, F021, F022, F023, I012 |
@@ -103,29 +103,6 @@ F023 can start after F018. The first public release under F042 requires F037.
   - Execute artifacts without Lo and compare independent expected results.
   - Verify package errors, denied capabilities, execution limits, and diagnostics across modules.
   - Verify the formatter, test runner, editor navigation, and source-level debugging on these applications.
-
-- [ ] [I019] (P1) Limit the hosted workflow to focused checks
-  Goal:
-  Keep full CI under explicit user or delivery authority.
-
-  Current state:
-  The [hosted workflow](.github/workflows/ci.yml) runs `make ci` for every push and pull request.
-  The [core policy](.mprlab/POLICY.md) reserves full CI for authorized delivery or an explicit user request.
-  The Governor check reports this workflow as an error.
-  A pull-request branch starts the same gate twice. One such push run took 88 minutes on November 26, 2026.
-
-  Requirements:
-  - Run a focused unit suite for pushes and pull requests.
-  - Select the suite and its triggers without duplicate runs for one commit.
-  - Keep `make ci` available for an explicit request and for the F042 delivery phases.
-  - Avoid native toolchain preparation when the selected suite does not use it.
-
-  Deliverables:
-  - Update the workflow and the documents that describe its scope.
-
-  Validation:
-  - Verify that the Governor check reports no workflow error.
-  - Verify that one pull-request commit starts one run and that a failing unit test fails that run.
 
 ## Maintenance
 

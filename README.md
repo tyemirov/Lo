@@ -122,7 +122,11 @@ LO_BUILD_ROOT="$PWD/_scratch/build-state" ./bin/lo build examples/http_echo.lo -
 make test-conformance
 ```
 
-Before CI, prepare the distributions with the [distribution guide](docs/compiler-distribution.md#construct-packages).
+Run the unit suite with `make test </dev/null`. It requires `uv` with pytest 8.3.5 in its cache and no native preparation.
+The [unit test workflow](.github/workflows/unit-tests.yml) runs `make lint` and `make test` for each pull request and each push to `master`.
+It does not run the integration, Linux, or distribution tests. `make ci` runs them locally.
+
+Before full CI, prepare the distributions with the [distribution guide](docs/compiler-distribution.md#construct-packages).
 Then run `make ci </dev/null`.
 CI uses the selected installed distribution for semantic reporter checks.
 Set `SEMANTIC_COMPILER` and `SEMANTIC_TOOLCHAIN` when that distribution is outside the default package directory.

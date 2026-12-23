@@ -231,5 +231,8 @@ This section is the only exception to the publication and deployment prohibition
 ## Repository CI Requirements
 
 Run full CI only when the user names it in the current request. Use focused checks for all other work.
+`make ci` is full CI. No GitHub Actions workflow runs it.
+`make test` is the unit suite. The [unit test workflow](../.github/workflows/unit-tests.yml) runs it and `make lint` for each pull request and each push to `master`.
+That workflow is routine unit validation. Run the affected integration tests of each change separately.
 For documentation and governance guidance changes, run the applicable document and Governor checks and review changed prose.
 Apply the Lo repository boundary to all checks, review evidence, caches, and child-process output.

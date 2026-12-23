@@ -89,9 +89,24 @@ fmt: | tool-state
 lint: | tool-state
 	$(GO) vet ./... </dev/null
 
-.PHONY: test-frontend test-tooling
-test: | tool-state
-	LO_LLVM_TOOLCHAIN="$(abspath $(LLVM_TOOLCHAIN))" LO_NATIVE_PREPARATION="$(abspath $(NATIVE_RUNTIME_STATE))" $(GO) run ./tools/testsession $(SESSION_ARGS) $(TEST_ARGS) </dev/null
+# The unit suite needs no prepared native toolchain.
+# The omitted packages and files test native execution or real process groups. Full CI runs them.
+UNIT_ENVIRONMENT := env -u LO_LLVM_TOOLCHAIN -u LO_NATIVE_PREPARATION
+UNIT_GO_OMISSIONS := /(internal/testsession|tools/filebench)$$
+UNIT_PYTHON_DIRECTORIES := $(sort $(dir $(wildcard tools/*/test_*.py experiments/*/test_*.py)))
+UNIT_PYTHON_OMISSIONS := --ignore=tools/nativebench/test_campaign.py --ignore=tools/nativebench/test_harness.py
+
+.PHONY: test-unit-go test-unit-python test-frontend test-tooling
+test: test-unit-go test-unit-python
+
+test-unit-go: | tool-state
+	$(UNIT_ENVIRONMENT) $(GO) test $$($(GO) list ./cmd/... ./internal/... ./tools/... | grep -vE '$(UNIT_GO_OMISSIONS)') $(TEST_ARGS) </dev/null
+
+test-unit-python: | tool-state
+	@failed=0; for directory in $(UNIT_PYTHON_DIRECTORIES); do \
+		printf '%s\n' "$$directory"; \
+		$(UNIT_ENVIRONMENT) UV_NO_CONFIG=1 uv run --offline --with pytest==8.3.5 python -B -m pytest -p no:cacheprovider -q $(UNIT_PYTHON_OMISSIONS) "$$directory" </dev/null || failed=1; \
+	done; exit $$failed
 
 test-frontend: | tool-state
 	$(GO) test -timeout=120m ./cmd/... ./internal/... ./tests/corpus ./tests/benchmark $(TEST_ARGS) </dev/null
@@ -132,7 +147,7 @@ package-compiler-distributions: build-native-runtime-metal | tool-state
 	python3 -B tools/lodistribution/package.py --prepared "$(COMPILER_DISTRIBUTION_STATE)/prepared.json" --runtime "$(NATIVE_RUNTIME_OUTPUT)" --host darwin/arm64 --variant metal --go "$(shell command -v $(GO))" --output "$(COMPILER_DISTRIBUTION_OUTPUT)/lo-darwin-arm64-metal" </dev/null
 
 test-compiler-distribution-tools: | tool-state
-	UV_NO_CONFIG=1 uv run --offline --with pytest==8.3.5 python -B -m pytest -p no:cacheprovider -q tools/lodistribution </dev/null
+	LO_NATIVE_PREPARATION="$(abspath $(NATIVE_RUNTIME_STATE))" UV_NO_CONFIG=1 uv run --offline --with pytest==8.3.5 python -B -m pytest -p no:cacheprovider -q tools/lodistribution </dev/null
 
 test-compiler-distributions: | tool-state
 	python3 -B tools/lodistribution/acceptance.py --darwin "$(COMPILER_DISTRIBUTION_OUTPUT)/lo-darwin-arm64-software" --linux "$(COMPILER_DISTRIBUTION_OUTPUT)/lo-linux-arm64-software" --metal "$(COMPILER_DISTRIBUTION_OUTPUT)/lo-darwin-arm64-metal" --preparation "$(NATIVE_RUNTIME_STATE)" --output "$(COMPILER_DISTRIBUTION_ACCEPTANCE)" </dev/null

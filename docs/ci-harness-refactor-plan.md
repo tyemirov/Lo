@@ -10,7 +10,9 @@ The session reported 1,463 successful results.
 Formatting, static analysis, the compiler build, coverage validation, and cleanup are included.
 The measured source and full job durations are in [the acceptance evidence](evidence/ci-harness-results.json).
 The performance target and timing estimates in this plan apply to the local HVF run.
-The [hosted workflow](../.github/workflows/ci.yml) selects TCG and separate deadlines because the hosted macOS VM cannot start HVF.
+GitHub-hosted macOS runners cannot start HVF. Hosted runs of `make ci` selected TCG and longer deadlines until December 22, 2026.
+On a host without HVF, use `LO_TEST_GUEST_ACCELERATOR=tcg make ci SESSION_ARGS='--budget=150m --linux-semantic-timeout=7200'`.
+The [unit test workflow](../.github/workflows/unit-tests.yml) now runs only `make lint` and `make test`.
 The same software tests and assertions apply in both environments.
 Optional live Metal probes report when the system device is absent or has an unsupported profile.
 
