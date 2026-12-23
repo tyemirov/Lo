@@ -1557,7 +1557,7 @@ Focused unit tests verify complex type algorithms, cycle detection, and numeric 
 | `make test-frontend` | Run compiler and static-analysis tests. |
 | `make test-native` | Run compiled-program and native ABI tests. |
 | `make test-conformance` | Run the fixtures implemented in the current stage. |
-| `make test` | Run integration, conformance, and focused unit tests. |
+| `make test` | Run the unit suite without a prepared native toolchain. |
 | `make fmt` | Apply the canonical Go format. |
 | `make lint` | Run the selected static checks, including `go vet`. |
 | `make ci` | Run formatting, static checks, tests, and the build. |

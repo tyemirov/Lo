@@ -14,6 +14,7 @@ from tools.testsession import shared_runtime
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / 'tools/lodistribution/package.py'
 PREPARE = ROOT / 'tools/lodistribution/prepare.py'
+PREPARATION_VARIABLE = 'LO_NATIVE_PREPARATION'
 
 @pytest.fixture
 def state(tmp_path: Path) -> Iterator[Path]:
@@ -56,6 +57,8 @@ def test_package_rejects_corrupt_prepared_input(state: Path) -> None:
 
 @pytest.fixture(scope='session')
 def prepared_manifest(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    if PREPARATION_VARIABLE not in os.environ:
+        pytest.skip(f'{PREPARATION_VARIABLE} selects the prepared compiler and runtime inputs')
     source = ROOT / '_scratch/compiler-distribution/prepared.json'
     if not source.is_file():
         if os.environ.get(shared_runtime.OUTPUT_VARIABLE) is not None:
@@ -71,7 +74,7 @@ def prepared_manifest(tmp_path_factory: pytest.TempPathFactory) -> Path:
 @pytest.fixture
 def prepared_inputs(prepared_manifest: Path) -> Iterator[tuple[Path, Path]]:
     prepared = prepared_manifest
-    runtime = shared_runtime.input(ROOT / '_scratch/native-runtime/distribution').resolve()
+    runtime = shared_runtime.input(Path(os.environ[PREPARATION_VARIABLE]) / 'distribution').resolve()
     assert runtime.is_relative_to(ROOT / '_scratch')
     if not (runtime / 'build-receipt.json').is_file():
         pytest.skip('prepare the pinned compiler and native runtime inputs for package integration tests')
