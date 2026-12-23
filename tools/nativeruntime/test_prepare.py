@@ -330,12 +330,7 @@ def prepare_download(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, url: str) 
     return preparation.main()
 
 
-@pytest.mark.parametrize(('status', 'declared', 'body', 'reason'), [
-    pytest.param(404, 0, b'', 'HTTP Error 404', id='missing'),
-    pytest.param(200, len(PAYLOAD), PAYLOAD[:4], 'does not match pin', id='truncated'),
-    pytest.param(200, len(PAYLOAD), PAYLOAD[::-1], 'does not match pin', id='altered'),
-])
-def test_download_failure_identifies_archive_and_url(
+def assert_download_is_rejected(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
     status: int, declared: int, body: bytes, reason: str,
 ) -> None:
@@ -361,6 +356,22 @@ def test_download_failure_identifies_archive_and_url(
     assert reason in diagnostic
     assert requests == ['/llvm.tar.xz']
     assert not (tmp_path / 'state/llvm.tar.xz').exists()
+
+
+def test_download_failure_identifies_archive_and_url(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+) -> None:
+    assert_download_is_rejected(tmp_path, monkeypatch, capsys, 404, 0, b'', 'HTTP Error 404')
+
+
+@pytest.mark.parametrize('body', [
+    pytest.param(PAYLOAD[:4], id='truncated'),
+    pytest.param(PAYLOAD[::-1], id='altered'),
+])
+def test_unpinned_download_identifies_archive_and_url(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], body: bytes,
+) -> None:
+    assert_download_is_rejected(tmp_path, monkeypatch, capsys, 200, len(PAYLOAD), body, 'does not match pin')
 
 
 def test_registry_authorization_stays_at_the_registry(
