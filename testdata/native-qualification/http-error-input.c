@@ -1,5 +1,6 @@
 #include "../native-runtime/cli-entry.h"
 #include "lo_runtime.h"
+#include "../native-runtime/serve-ready.h"
 /* Trusted ABI fixture: retain a real OnError argument, then publish it by CLI. */
 typedef __UINT64_TYPE__ U64;
 typedef __UINT32_TYPE__ U32;
@@ -14,7 +15,7 @@ extern U64 lo_runtime_live_storages(void),lo_runtime_live_storage_bytes(void);
 extern int pthread_create(Thread *,const void *,void *(*)(void *),void *),pthread_join(Thread,void **);
 extern int socket(int,int,int),connect(int,const void *,unsigned int),shutdown(int,int),close(int),poll(void *,unsigned long,int);
 extern long read(int,void *,Size),write(int,const void *,Size);
-extern int open(const char *,int,...),dup2(int,int),kill(int,int),getpid(void);
+extern int dup2(int,int),kill(int,int),getpid(void);
 #if defined(__APPLE__)
 struct Address{unsigned char length,family;unsigned short port;unsigned int address;unsigned char zero[8];};
 #else
@@ -44,8 +45,9 @@ int main(void){
 #if !defined(__APPLE__)
  int control=socket(2,2,0);if(control<0)return 70;unsigned char interface_request[40]={0};interface_request[0]='l';interface_request[1]='o';if(ioctl(control,0x8913UL,interface_request))return 71;interface_request[16]|=1;if(ioctl(control,0x8914UL,interface_request))return 72;close(control);
 #endif
- int output=73;if(dup2(1,output)<0)return 10;int null=open("/dev/null",1);if(output<0||null<0||dup2(null,1)<0)return 11;close(null);
+ int output=73;if(dup2(1,output)<0)return 10;int readiness[2];if(pipe(readiness)||dup2(readiness[1],1)<0)return 11;close(readiness[1]);
  Thread worker;if(pthread_create(&worker,0,service,0))return 12;
+ if(!ready(readiness[0]))return 24;
  struct Address address={0};
 #if defined(__APPLE__)
  address.length=16;
