@@ -8,7 +8,6 @@ Each track below lists its issues in dependency order. Tracks can proceed indepe
 
 | Track | Priority | Next issue | Sequence |
 | --- | --- | --- | --- |
-| Build and CI health | P1 | B010 | B010 |
 | Self-contained compiler and delivery | P0, P1 | F038 | F038, F039, F040, F041, F037, F042 |
 | NVIDIA training | P1, P2 | P010 | P010, F009, F010, I001, F011 |
 | Application language | P2 | P006 | P006, F018, F019, F020, F021, F022, F023, I012 |
@@ -16,29 +15,6 @@ Each track below lists its issues in dependency order. Tracks can proceed indepe
 F023 can start after F018. The first public release under F042 requires F037.
 
 ## BugFixes
-
-- [ ] [B010] (P1) Retain the pinned Debian inputs of the compiler distribution
-  Goal:
-  Keep `make prepare-compiler-distribution` complete after a Debian point release.
-
-  Current state:
-  Preparation from an empty directory completed on December 22, 2026.
-  The selected Debian URLs point to the live archive at `deb.debian.org`, including the package and source index files.
-  Debian replaces these files at a point release, so a later preparation can stop as it did in B009.
-  `tools/lodistribution/prepare.py` reads the URLs from `experiments/native-runtime-abi/platform-inputs.json` and `docs/evidence/native-runtime-abi/linux-host-dependencies.json`.
-
-  Requirements:
-  - Select dated Debian snapshot URLs with unchanged digests and byte counts.
-  - Include the archive name and URL in each download and digest failure.
-  - Reject an unavailable archive without a second source.
-
-  Deliverables:
-  - Add the corrected inputs, the diagnostic change, and its tests.
-
-  Validation:
-  - Complete `make prepare-compiler-distribution` from an empty repository-local directory.
-  - Verify that a missing, truncated, or altered archive stops preparation with its name and URL.
-  - Run `make test-compiler-distribution-tools`.
 
 ## Improvements
 

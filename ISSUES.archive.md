@@ -1782,6 +1782,37 @@ The [Metal implementation plan](docs/metal-backend-plan.md) owns the planned bac
   The compiled CPU training example returned the expected losses in the Linux guest with software emulation and with the hypervisor accelerator.
   B010 records the same retention risk in the compiler distribution inputs.
 
+- [x] [B010] (P1) Retain the pinned Debian inputs of the compiler distribution
+  Goal:
+  Keep `make prepare-compiler-distribution` complete after a Debian point release.
+
+  Current state:
+  Preparation from an empty directory completed on December 22, 2026.
+  The selected Debian URLs point to the live archive at `deb.debian.org`, including the package and source index files.
+  Debian replaces these files at a point release, so a later preparation can stop as it did in B009.
+  `tools/lodistribution/prepare.py` reads the URLs from `experiments/native-runtime-abi/platform-inputs.json` and `docs/evidence/native-runtime-abi/linux-host-dependencies.json`.
+
+  Requirements:
+  - Select dated Debian snapshot URLs with unchanged digests and byte counts.
+  - Include the archive name and URL in each download and digest failure.
+  - Reject an unavailable archive without a second source.
+
+  Deliverables:
+  - Add the corrected inputs, the diagnostic change, and its tests.
+
+  Validation:
+  - Complete `make prepare-compiler-distribution` from an empty repository-local directory.
+  - Verify that a missing, truncated, or altered archive stops preparation with its name and URL.
+  - Run `make test-compiler-distribution-tools`.
+
+  Completed December 22, 2026.
+  The dependency inventory selects the Debian snapshot `20261215T000000Z` for its 28 archives and two index files.
+  The digests and byte counts are unchanged. Both index files in that snapshot match their recorded digests.
+  Download, digest, and missing-archive failures name the archive and its URL.
+  A retry replaces an incomplete download. Previously, a truncated file stopped each later preparation.
+  Preparation from an empty repository-local directory completed with the snapshot URLs.
+  Controlled local responses cover missing, truncated, and altered archives.
+
 ## Improvements
 
 - [x] [I002] (P1) {F014} Qualify complete Metal training

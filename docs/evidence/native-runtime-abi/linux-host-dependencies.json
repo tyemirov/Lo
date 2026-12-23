@@ -1,6 +1,6 @@
 {
   "index": {
-    "url": "https://deb.debian.org/debian/dists/bookworm/main/binary-arm64/Packages.xz",
+    "url": "https://snapshot.debian.org/archive/debian/20261215T000000Z/dists/bookworm/main/binary-arm64/Packages.xz",
     "sha256": "2ddb1737692e8c45c53e8d57c0ce4cd21c78c5703b830c3226b1423566a06c00"
   },
   "packages": [
@@ -12,7 +12,7 @@
       "Filename": "pool/main/g/gcc-12/gcc-12-base_12.2.0-14+deb12u1_arm64.deb",
       "SHA256": "674cf6cba6d432bd200c45fe866c1652c7a53523cc2e7a613e05bc4abf7b5440",
       "Size": "37624",
-      "url": "https://deb.debian.org/debian/pool/main/g/gcc-12/gcc-12-base_12.2.0-14+deb12u1_arm64.deb"
+      "url": "https://snapshot.debian.org/archive/debian/20261215T000000Z/pool/main/g/gcc-12/gcc-12-base_12.2.0-14+deb12u1_arm64.deb"
     },
     {
       "Package": "libgcc-s1",
@@ -22,7 +22,7 @@
       "Filename": "pool/main/g/gcc-12/libgcc-s1_12.2.0-14+deb12u1_arm64.deb",
       "SHA256": "576926b283613db80168ddf76380a3bd877602778cf0d226caa7bfbfa71eacf3",
       "Size": "34816",
-      "url": "https://deb.debian.org/debian/pool/main/g/gcc-12/libgcc-s1_12.2.0-14+deb12u1_arm64.deb"
+      "url": "https://snapshot.debian.org/archive/debian/20261215T000000Z/pool/main/g/gcc-12/libgcc-s1_12.2.0-14+deb12u1_arm64.deb"
     },
     {
       "Package": "libstdc++6",
@@ -32,7 +32,7 @@
       "Filename": "pool/main/g/gcc-12/libstdc++6_12.2.0-14+deb12u1_arm64.deb",
       "SHA256": "26e138c677a985775331373828a6c286c551ff397cb735d00e2383cb273d1cb2",
       "Size": "556608",
-      "url": "https://deb.debian.org/debian/pool/main/g/gcc-12/libstdc++6_12.2.0-14+deb12u1_arm64.deb"
+      "url": "https://snapshot.debian.org/archive/debian/20261215T000000Z/pool/main/g/gcc-12/libstdc++6_12.2.0-14+deb12u1_arm64.deb"
     },
     {
       "Package": "libc6",
@@ -42,7 +42,7 @@
       "Filename": "pool/main/g/glibc/libc6_2.36-9+deb12u14_arm64.deb",
       "SHA256": "01f4330719fd4f65580e16ea5a0527f372fca750e8f588d26deaf09f2d3b1cf4",
       "Size": "2324660",
-      "url": "https://deb.debian.org/debian/pool/main/g/glibc/libc6_2.36-9+deb12u14_arm64.deb"
+      "url": "https://snapshot.debian.org/archive/debian/20261215T000000Z/pool/main/g/glibc/libc6_2.36-9+deb12u14_arm64.deb"
     },
     {
       "Package": "libicu72",
@@ -52,7 +52,7 @@
       "Filename": "pool/main/i/icu/libicu72_72.1-3+deb12u1_arm64.deb",
       "SHA256": "4f5d892fd81110435e45ed0a5f1b12899d7ff989d51db283cbc043f5631646d8",
       "Size": "9202292",
-      "url": "https://deb.debian.org/debian/pool/main/i/icu/libicu72_72.1-3+deb12u1_arm64.deb"
+      "url": "https://snapshot.debian.org/archive/debian/20261215T000000Z/pool/main/i/icu/libicu72_72.1-3+deb12u1_arm64.deb"
     },
     {
       "Package": "libxml2",
@@ -62,7 +62,7 @@
       "Filename": "pool/main/libx/libxml2/libxml2_2.9.14+dfsg-1.3~deb12u6_arm64.deb",
       "SHA256": "0bc00975e459387535a4bbabe98a398f0e77c9ab82474face18d01ae8ed0dae4",
       "Size": "620500",
-      "url": "https://deb.debian.org/debian/pool/main/libx/libxml2/libxml2_2.9.14+dfsg-1.3~deb12u6_arm64.deb"
+      "url": "https://snapshot.debian.org/archive/debian/20261215T000000Z/pool/main/libx/libxml2/libxml2_2.9.14+dfsg-1.3~deb12u6_arm64.deb"
     },
     {
       "Package": "liblzma5",
@@ -72,7 +72,7 @@
       "Filename": "pool/main/x/xz-utils/liblzma5_5.4.1-1+deb12u1_arm64.deb",
       "SHA256": "647ce9d81e41c30071ce6ac0d3324579216a33aaa1d28971d6952315f6a95a75",
       "Size": "199508",
-      "url": "https://deb.debian.org/debian/pool/main/x/xz-utils/liblzma5_5.4.1-1+deb12u1_arm64.deb"
+      "url": "https://snapshot.debian.org/archive/debian/20261215T000000Z/pool/main/x/xz-utils/liblzma5_5.4.1-1+deb12u1_arm64.deb"
     },
     {
       "Package": "zlib1g",
@@ -82,11 +82,11 @@
       "Filename": "pool/main/z/zlib/zlib1g_1.2.13.dfsg-1_arm64.deb",
       "SHA256": "52b8b8a145bbe1956bba82034f77022cbef0c3d0885c9e32d9817a7932fe1913",
       "Size": "82744",
-      "url": "https://deb.debian.org/debian/pool/main/z/zlib/zlib1g_1.2.13.dfsg-1_arm64.deb"
+      "url": "https://snapshot.debian.org/archive/debian/20261215T000000Z/pool/main/z/zlib/zlib1g_1.2.13.dfsg-1_arm64.deb"
     }
   ],
   "source_index": {
-    "url": "https://deb.debian.org/debian/dists/bookworm/main/source/Sources.xz",
+    "url": "https://snapshot.debian.org/archive/debian/20261215T000000Z/dists/bookworm/main/source/Sources.xz",
     "sha256": "92d11a035571df011f06f28c61cb9825130ef1d92abb2f2e0525e8674dc44af8"
   },
   "sources": {
@@ -94,17 +94,17 @@
       "version": "12.2.0-14+deb12u1",
       "files": [
         {
-          "url": "https://deb.debian.org/debian/pool/main/g/gcc-12/gcc-12_12.2.0-14+deb12u1.dsc",
+          "url": "https://snapshot.debian.org/archive/debian/20261215T000000Z/pool/main/g/gcc-12/gcc-12_12.2.0-14+deb12u1.dsc",
           "sha256": "3aed0b189189c744dc9f4b74798a51d3e512ea85e492568db788a927c88e20ba",
           "bytes": 27330
         },
         {
-          "url": "https://deb.debian.org/debian/pool/main/g/gcc-12/gcc-12_12.2.0.orig.tar.gz",
+          "url": "https://snapshot.debian.org/archive/debian/20261215T000000Z/pool/main/g/gcc-12/gcc-12_12.2.0.orig.tar.gz",
           "sha256": "b8298be16aeeb96a889c6afed0a8e2241b47452e89cc81fe65ea849d5c740fcb",
           "bytes": 87090343
         },
         {
-          "url": "https://deb.debian.org/debian/pool/main/g/gcc-12/gcc-12_12.2.0-14+deb12u1.debian.tar.xz",
+          "url": "https://snapshot.debian.org/archive/debian/20261215T000000Z/pool/main/g/gcc-12/gcc-12_12.2.0-14+deb12u1.debian.tar.xz",
           "sha256": "59f7f7763a0c355e3f27ff9e7ac80d06382b29939361a87e7b139226bfe7402e",
           "bytes": 1675204
         }
@@ -114,17 +114,17 @@
       "version": "2.36-9+deb12u14",
       "files": [
         {
-          "url": "https://deb.debian.org/debian/pool/main/g/glibc/glibc_2.36-9+deb12u14.dsc",
+          "url": "https://snapshot.debian.org/archive/debian/20261215T000000Z/pool/main/g/glibc/glibc_2.36-9+deb12u14.dsc",
           "sha256": "cfe1f0b8dc1fa211ce5a45b3725cc38b29f88667f1140ebdca6de35cf9c6f1fd",
           "bytes": 9765
         },
         {
-          "url": "https://deb.debian.org/debian/pool/main/g/glibc/glibc_2.36.orig.tar.xz",
+          "url": "https://snapshot.debian.org/archive/debian/20261215T000000Z/pool/main/g/glibc/glibc_2.36.orig.tar.xz",
           "sha256": "a543c02070d46ccaf866957efd13f10c924daa74c86a90a0254db09a92a708ee",
           "bytes": 19363988
         },
         {
-          "url": "https://deb.debian.org/debian/pool/main/g/glibc/glibc_2.36-9+deb12u14.debian.tar.xz",
+          "url": "https://snapshot.debian.org/archive/debian/20261215T000000Z/pool/main/g/glibc/glibc_2.36-9+deb12u14.debian.tar.xz",
           "sha256": "cf4ac9cd98185452cae3ef34e2e4ee12753e3d93fd0c62c61396d4a47eec902f",
           "bytes": 918488
         }
@@ -134,22 +134,22 @@
       "version": "72.1-3+deb12u1",
       "files": [
         {
-          "url": "https://deb.debian.org/debian/pool/main/i/icu/icu_72.1-3+deb12u1.dsc",
+          "url": "https://snapshot.debian.org/archive/debian/20261215T000000Z/pool/main/i/icu/icu_72.1-3+deb12u1.dsc",
           "sha256": "8fd50a21664422b2dd5df4e20175dce3396c89a3a85363db26dd4529bba62a92",
           "bytes": 2284
         },
         {
-          "url": "https://deb.debian.org/debian/pool/main/i/icu/icu_72.1.orig.tar.gz",
+          "url": "https://snapshot.debian.org/archive/debian/20261215T000000Z/pool/main/i/icu/icu_72.1.orig.tar.gz",
           "sha256": "a2d2d38217092a7ed56635e34467f92f976b370e20182ad325edea6681a71d68",
           "bytes": 26303933
         },
         {
-          "url": "https://deb.debian.org/debian/pool/main/i/icu/icu_72.1.orig.tar.gz.asc",
+          "url": "https://snapshot.debian.org/archive/debian/20261215T000000Z/pool/main/i/icu/icu_72.1.orig.tar.gz.asc",
           "sha256": "87b6ff610d587292cec0444fa8cbbfb12994cb89bade40578f5ba6470de245c7",
           "bytes": 659
         },
         {
-          "url": "https://deb.debian.org/debian/pool/main/i/icu/icu_72.1-3+deb12u1.debian.tar.xz",
+          "url": "https://snapshot.debian.org/archive/debian/20261215T000000Z/pool/main/i/icu/icu_72.1-3+deb12u1.debian.tar.xz",
           "sha256": "bd6b27fc0a18f6044a47cd96c7d687720b95e4f592718bf8e34c6391b7753a1d",
           "bytes": 63620
         }
@@ -159,17 +159,17 @@
       "version": "2.9.14+dfsg-1.3~deb12u6",
       "files": [
         {
-          "url": "https://deb.debian.org/debian/pool/main/libx/libxml2/libxml2_2.9.14+dfsg-1.3~deb12u6.dsc",
+          "url": "https://snapshot.debian.org/archive/debian/20261215T000000Z/pool/main/libx/libxml2/libxml2_2.9.14+dfsg-1.3~deb12u6.dsc",
           "sha256": "d86ce3efb1b75d2781f72f5cdd187474c148a915d610295c85162681bb070a65",
           "bytes": 2974
         },
         {
-          "url": "https://deb.debian.org/debian/pool/main/libx/libxml2/libxml2_2.9.14+dfsg.orig.tar.xz",
+          "url": "https://snapshot.debian.org/archive/debian/20261215T000000Z/pool/main/libx/libxml2/libxml2_2.9.14+dfsg.orig.tar.xz",
           "sha256": "4fe913dec8b1ab89d13b489b419a8203176ea39e931eaa0d25b17eafb9c279e9",
           "bytes": 2351200
         },
         {
-          "url": "https://deb.debian.org/debian/pool/main/libx/libxml2/libxml2_2.9.14+dfsg-1.3~deb12u6.debian.tar.xz",
+          "url": "https://snapshot.debian.org/archive/debian/20261215T000000Z/pool/main/libx/libxml2/libxml2_2.9.14+dfsg-1.3~deb12u6.debian.tar.xz",
           "sha256": "f33a99a0018cbb94aadc3bf26661e401cb90dff856aa170faf7239151ee9b9ac",
           "bytes": 56668
         }
@@ -179,22 +179,22 @@
       "version": "5.4.1-1+deb12u1",
       "files": [
         {
-          "url": "https://deb.debian.org/debian/pool/main/x/xz-utils/xz-utils_5.4.1-1+deb12u1.dsc",
+          "url": "https://snapshot.debian.org/archive/debian/20261215T000000Z/pool/main/x/xz-utils/xz-utils_5.4.1-1+deb12u1.dsc",
           "sha256": "38f98e356f7e7e89b0920d39c55dd5f3d1a9f2684bff83c8b4890561e1832e94",
           "bytes": 2515
         },
         {
-          "url": "https://deb.debian.org/debian/pool/main/x/xz-utils/xz-utils_5.4.1.orig.tar.xz",
+          "url": "https://snapshot.debian.org/archive/debian/20261215T000000Z/pool/main/x/xz-utils/xz-utils_5.4.1.orig.tar.xz",
           "sha256": "5d9827aa1875b21c288f78864bb26d2650b436ea8d2cad364e4921eb6266a5a5",
           "bytes": 1485272
         },
         {
-          "url": "https://deb.debian.org/debian/pool/main/x/xz-utils/xz-utils_5.4.1.orig.tar.xz.asc",
+          "url": "https://snapshot.debian.org/archive/debian/20261215T000000Z/pool/main/x/xz-utils/xz-utils_5.4.1.orig.tar.xz.asc",
           "sha256": "4b0c7707114996092a5f75a98333de2102db83a27218e4903b8fb7c24a8d0233",
           "bytes": 833
         },
         {
-          "url": "https://deb.debian.org/debian/pool/main/x/xz-utils/xz-utils_5.4.1-1+deb12u1.debian.tar.xz",
+          "url": "https://snapshot.debian.org/archive/debian/20261215T000000Z/pool/main/x/xz-utils/xz-utils_5.4.1-1+deb12u1.debian.tar.xz",
           "sha256": "3e162db2b76480c7e157f4c2f6ff9a426fc023f262d4dc3287530b36e2843ebe",
           "bytes": 93600
         }
@@ -204,17 +204,17 @@
       "version": "1:1.2.13.dfsg-1",
       "files": [
         {
-          "url": "https://deb.debian.org/debian/pool/main/z/zlib/zlib_1.2.13.dfsg-1.dsc",
+          "url": "https://snapshot.debian.org/archive/debian/20261215T000000Z/pool/main/z/zlib/zlib_1.2.13.dfsg-1.dsc",
           "sha256": "3fa1e6b2fc525062aa88207dda52fed8e045373c809d362fe8a2bfbf7cf515a8",
           "bytes": 2399
         },
         {
-          "url": "https://deb.debian.org/debian/pool/main/z/zlib/zlib_1.2.13.dfsg.orig.tar.bz2",
+          "url": "https://snapshot.debian.org/archive/debian/20261215T000000Z/pool/main/z/zlib/zlib_1.2.13.dfsg.orig.tar.bz2",
           "sha256": "71feb7947e3c00ef125f83b79a4e529bde31171e5babe48b391f06758d1ab0a1",
           "bytes": 1239825
         },
         {
-          "url": "https://deb.debian.org/debian/pool/main/z/zlib/zlib_1.2.13.dfsg-1.debian.tar.xz",
+          "url": "https://snapshot.debian.org/archive/debian/20261215T000000Z/pool/main/z/zlib/zlib_1.2.13.dfsg-1.debian.tar.xz",
           "sha256": "f66cf3d4f2d7defcd4d1fd1fb0a11ee39f1e01b42ec7d059c9dc5c1695133c44",
           "bytes": 15700
         }

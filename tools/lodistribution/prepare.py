@@ -2,6 +2,7 @@
 from __future__ import annotations
 import argparse
 import hashlib
+import http.client
 import io
 import json
 from pathlib import Path
@@ -111,22 +112,29 @@ def validate_prepared(record: dict) -> None:
         verified(actual['archive'])
 
 
+def verify_archive(path: Path, name: str, record: dict) -> None:
+    if path.stat().st_size != int(record.get('bytes', record.get('Size'))) or digest(path) != record['sha256']:
+        raise ValueError(f"archive does not match pin: {name} from {record['url']}")
+
+
 def fetch(state: Path, name: str, record: dict, download: bool) -> Path:
     path = local(state / 'downloads' / name)
     path.parent.mkdir(parents=True, exist_ok=True)
-    if not path.exists():
-        if not download:
-            raise ValueError(f'missing {name}; explicit preparation requires --download')
-        partial = local(path.with_name(path.name + '.part'))
-        if not partial.exists():
-            request = urllib.request.Request(record['url'], headers={'User-Agent': 'Lo-distribution'})
-            with urllib.request.urlopen(request, timeout=120) as response, partial.open('wb') as output:
-                shutil.copyfileobj(response, output)
-        if digest(partial) != record['sha256'] or partial.stat().st_size != int(record.get('bytes', record.get('Size'))):
-            raise ValueError(f'download digest/size differs: {name}')
-        partial.replace(path)
-    if digest(path) != record['sha256'] or path.stat().st_size != int(record.get('bytes', record.get('Size'))):
-        raise ValueError(f'archive digest/size differs: {name}')
+    if path.exists():
+        verify_archive(path, name, record)
+        return path
+    url = record['url']
+    if not download:
+        raise ValueError(f'missing {name} from {url}; explicit preparation requires --download')
+    partial = local(path.with_name(path.name + '.part'))
+    request = urllib.request.Request(url, headers={'User-Agent': 'Lo-distribution'})
+    try:
+        with urllib.request.urlopen(request, timeout=120) as response, partial.open('wb') as output:
+            shutil.copyfileobj(response, output)
+    except (OSError, http.client.HTTPException) as error:
+        raise ValueError(f'download {name} from {url}: {error}') from error
+    verify_archive(partial, name, record)
+    partial.replace(path)
     return path
 
 
