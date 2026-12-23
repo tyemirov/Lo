@@ -286,6 +286,17 @@ Preserve these rules when shared templates or skills propose different instructi
 - Do not execute publication, deployment, or installation that changes state outside Lo.
 - If a lifecycle requirement needs external operations, report that limitation without executing those operations.
 
+## Landing Page Publication
+
+The user authorized automatic publication of the landing page on December 22, 2026.
+This section is the only exception to the publication and deployment prohibitions in this policy and its guides.
+
+- Publish the page only through the [publication workflow](../.github/workflows/publish-site.yml).
+- The workflow runs after a change to `site/` or to the workflow file merges into `master`. It copies `site/` to the `gh-pages` branch and requests a GitHub Pages build.
+- Run `make test-site` before a change to `site/` merges. The workflow does not run it.
+- Until F042 adds the deployment manifest, the manifest, release marker, and Governor check requirements for static websites do not apply to this page.
+- This exception does not authorize a release, a version tag, or another publication.
+
 ## Repository CI Requirements
 
 Run full CI only when the user names it in the current request. Use focused checks for all other work.
