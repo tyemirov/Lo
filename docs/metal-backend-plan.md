@@ -1,7 +1,10 @@
 # Metal Backend Implementation Plan
 
 P002 records the plan for an explicit Apple Metal backend.
-F012, F013, F014, and I002 own implementation and acceptance.
+F012, F013, F014, and I002 completed implementation and acceptance.
+I014 through I018 later removed the Go interpreter.
+Interpreter statements below describe the revision that this document records.
+The [single-runtime plan](single-runtime-plan.md) defines the current execution path.
 F012 implements Metal transfers in the interpreter through the [current transfer contract](metal-transfers.md).
 F013 implements [Metal arithmetic, derivatives, and optimizers](metal-arithmetic.md).
 F014 implements [native artifacts](native-metal.md).

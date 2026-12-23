@@ -204,6 +204,10 @@ ci: | tool-state
 tool-state:
 	mkdir -p "$(LO_BUILD_ROOT)" "$(HOME)" "$(TMPDIR)" "$(GOCACHE)" "$(GOMODCACHE)" "$(GOPATH)" "$(XDG_CACHE_HOME)" "$(XDG_CONFIG_HOME)" "$(XDG_DATA_HOME)" "$(XDG_STATE_HOME)" "$(CLANG_MODULE_CACHE_PATH)" "$(CCACHE_DIR)" </dev/null
 
+.PHONY: test-site
+test-site: build | tool-state
+	python3 -B site/check.py --toolchain "$(LLVM_TOOLCHAIN)" </dev/null
+
 .PHONY: test-native-campaign
 test-native-campaign: | tool-state
 	UV_NO_CONFIG=1 uv run --offline --with pytest==8.3.5 python -B -m pytest -p no:cacheprovider --basetemp "$(LO_BUILD_ROOT)/campaign-tests" -q tools/nativebench/test_campaign.py </dev/null

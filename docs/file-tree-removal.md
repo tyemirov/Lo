@@ -10,7 +10,7 @@ The [retained observation contract](file-descendant-observations.md) defines des
 
 The host observation has this signature:
 
-```lo
+```text
 File.Tree.snapshot(
   parent: File.Directory,
   root: File.Entry,
@@ -57,7 +57,7 @@ Completed traversal steps release their temporary descriptors.
 
 The pure constructor has this signature:
 
-```lo
+```text
 File.Tree.Remove.checked(
   expected: File.Tree,
   contexts...,

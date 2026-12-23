@@ -2,7 +2,9 @@
 
 ## Status and execution restriction
 
-This document records the original source analysis, the implemented harness, and the remaining acceptance steps.
+Status: completed.
+This document records the original source analysis, the implemented harness, and its acceptance.
+The hosted `make ci` workflow passed on `master` on November 29, 2026.
 The complete local `make ci` run passed in 263.16 seconds, or 4 minutes 23 seconds.
 The session reported 1,463 successful results.
 Formatting, static analysis, the compiler build, coverage validation, and cleanup are included.
@@ -12,6 +14,7 @@ The [hosted workflow](../.github/workflows/ci.yml) selects TCG and separate dead
 The same software tests and assertions apply in both environments.
 Optional live Metal probes report when the system device is absent or has an unsupported profile.
 
+The refactor used the following execution restriction.
 Do not run `make ci` during the refactor.
 Complete all test migrations before the first final CI run.
 Before that run, use focused measurements to establish an expected total below 300 seconds.

@@ -49,7 +49,7 @@ The compiler includes the shared purity rules, nominal File targets, typed recei
 It also includes nominal Console targets, terminal results, and pure declared option parsing.
 The [CLI contract](cli-runtime-design.md) defines output ownership, terminal completion, and option behavior.
 Checked root result metadata permits terminal entry rejection before serve evaluation.
-Both native metadata and trusted Go program construction carry that declared result type.
+Native metadata carries that declared result type.
 HTTP headers, client actions, and automatic trace summaries pass focused interpreter and native qualification.
 Independent source review closed the current findings.
 
@@ -322,7 +322,7 @@ It does not move the element failure tag to the complete list.
 | An explicitly fallible field or element | Preserve the tagged value inside its container. |
 | Match branches with `T` and `T!` | Convert the `T` branch to a tagged success in the common `T!` result. |
 
-The interpreter follows these graph operations.
+Native lowering follows these graph operations.
 It does not infer fallibility again from runtime values or source syntax.
 
 ### Built-in Catalog
@@ -379,7 +379,7 @@ Server construction does not execute those handlers.
 
 The IR uses typed node identities and resolved operation identifiers.
 Its references point to valid nodes, symbols, types, and evaluation regions.
-Private constructors enforce these guarantees before the interpreter receives the graph.
+Private constructors enforce these guarantees before native lowering receives the graph.
 
 | Graph construct | Meaning |
 | --- | --- |
@@ -740,9 +740,8 @@ Each new output must fit the remaining budget before allocation.
 This rule bounds live CPU element payloads through the stricter cumulative value budget.
 Shared reshape storage does not reduce value charges.
 Failed work retains no output buffer in an error snapshot.
-The interpreter uses the Go allocator and garbage collector.
-Native values use reference counting.
-The two runtimes do not supply an exact process-memory guarantee.
+Runtime values use reference counting.
+The runtime does not supply an exact process-memory guarantee.
 F008 implements allocation receipts, explicit transfers, and the combined live resource ledger.
 The [device resource contract](device-resources.md) specifies live limits and allocation lifetime.
 
@@ -1282,7 +1281,7 @@ The runtime does not promise a total order for commits from different requests.
 
 Bound commits use `name = commit target`.
 The catalog maps each nominal target to one success type.
-The checker, IR, interpreter, native backend, and inspector use that relation.
+The checker, IR, native backend, and inspector use that relation.
 The statement binds the result only after activation success.
 Failure stops the current body and publishes no result binding.
 The unbound form discards the same activation result.
@@ -1669,13 +1668,13 @@ flow Capture(command: Process.Command, path: File.Path) -> Int! {
 }
 ```
 
-`NewProcessLifecycle` and `WithProcessLifecycle` supply the trusted Go embedding path.
+I018 removed the original Go embedding path.
+The [embedding guide](native-embedding.md) defines the current trusted driver boundary.
 Canonical runners use one session for the native driver, executable registry, File adapters, and shutdown.
 The output limit is 1 MiB per stream, with five-second execution and one-second cleanup defaults.
 Custom durations must be positive, and the output limit must be from one byte through 1 MiB.
 The core requires full stdin delivery, both output EOFs, known termination, joined I/O, and successful resource release.
 Lo errors and automatic diagnostics expose counts and status without raw partial output.
-Only trusted Go `ProcessFailure` retains bounded partial bytes.
 The completion summary records termination and byte counts before result charging.
 
 The guide pipeline passed `lo check` after unchanged extraction to a repository-local task file.

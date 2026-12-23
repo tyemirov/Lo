@@ -355,7 +355,7 @@ A filtered selection remains calculated data, not an invented static filename li
 Unused flows have separate contexts.
 Inspection performs no discovery or subprocess execution.
 
-Interpreter and native artifacts share grants, parsing, removal, limits, and diagnostic schemas.
+Native artifacts on each target share grants, parsing, removal, limits, and diagnostic schemas.
 Native builds require an existing absolute `LO_BUILD_ROOT` with no symlink traversal.
 The Makefile supplies `_scratch/build-state/` inside Lo for build caches and temporary files.
 The [native contract](native-compilation-contract.md#artifact-construction) specifies that boundary.

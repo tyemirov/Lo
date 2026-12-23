@@ -71,6 +71,7 @@ F014 adds [standalone Metal artifacts](docs/native-metal.md).
 I002 qualifies [complete Metal training](docs/metal-training.md) through controlled software tests and standalone artifacts.
 The [Metal training example](examples/training_metal.lo) completes 200 SGD updates with six uploads and six downloads.
 F009, F010, F011, and I001 retain NVIDIA arithmetic, deferred execution, later precision work, and complete NVIDIA training acceptance.
+P010 must first select an NVIDIA route for the Rust runtime.
 The [native benchmark guide](docs/native-benchmarks.md) defines current execution and resource measurements.
 The [training benchmark](docs/training-benchmark.md) retains historical training results.
 The [native acceptance report](docs/native-compilation-results.md) records historical comparisons, including CPU training.
@@ -624,7 +625,6 @@ Run the [mode selection example](docs/examples/cli-cleanup-preview.lo) inside th
 ```sh
 LO_BUILD_ROOT="$PWD/_scratch/build-state" bin/lo build docs/examples/cli-cleanup-preview.lo --toolchain _scratch/native-runtime/distribution/toolchain.json --output ./bin/cli-cleanup-preview
 ./bin/cli-cleanup-preview run -- --help
-LO_BUILD_ROOT="$PWD/_scratch/build-state" bin/lo build docs/examples/cli-cleanup-preview.lo --toolchain _scratch/native-runtime/distribution/toolchain.json --output ./bin/cli-cleanup-preview
 ./bin/cli-cleanup-preview run -- --dry-run
 ```
 
@@ -636,30 +636,34 @@ The [mac-cleanup roadmap](docs/mac-cleanup-implementation-plan.md) records appli
 ```text
 lo/
   README.md
-  specification.md
-  ISSUES.md
-  assets/
-    lo-logo-horizontal.svg
-    agent-execution-flow.svg
-    social-preview.png
-  examples/
-    list_sum.lo
-    count_letter.lo
-    http_division.lo
-    agent_file_workflow.lo
-  docs/
-    compiler-design.md
-    agent-language-positioning.md
-    verifier-model.md
+  specification.md      language reference
+  ISSUES.md             unresolved and recurring work
+  ISSUES.archive.md     closed issue entries
+  cmd/lo/               compiler command
+  internal/             Go compiler frontend and native builder
+  runtime/native/       Rust application runtime and native host sources
+  runtime/metal/        Metal kernels and identities
+  examples/             small complete programs
+  docs/                 guides, contracts, plans, and evidence
+  tests/                integration, corpus, and benchmark tests
+  testdata/             conformance and semantic fixtures
+  tools/                build, distribution, and qualification tools
+  scripts/              measurement scripts
+  experiments/          recorded design probes
+  assets/               logo and diagrams
+  site/                 landing page and its examples
   LICENSE
 ```
+
+After a change to the landing page or its examples, run `make test-site`.
+It compiles and runs each example and compares the source and output with the page.
 
 ## Implementation Roadmap
 
 Milestones 1 through 5 are implemented.
 The sections below record their scope.
 F008 adds explicit transfers and device resource budgets.
-F009, F010, F011, and I001 own planned NVIDIA arithmetic, deferred execution, mixed precision, and complete NVIDIA training acceptance.
+P010, F009, F010, F011, and I001 own the planned NVIDIA route, arithmetic, deferred execution, mixed precision, and complete NVIDIA training acceptance.
 
 ### Milestone 1: Verifier MVP
 
@@ -701,7 +705,7 @@ The inspection report includes:
 - required permissions
 - possible recoverable errors
 
-### Milestone 3: Minimal Interpreter
+### Milestone 3: Minimal Runtime
 
 The native runtime executes pure expressions and File workflows.
 

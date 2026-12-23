@@ -5,6 +5,7 @@ The [maintained example](../examples/training_metal.lo) uses the fixed network a
 I002 does not depend on the pending NVIDIA work in I001, F009, or F010.
 Software execution and controlled failures provide acceptance without a physical-device requirement.
 Local Metal execution supplies separate evidence for the compiled kernels and native artifacts.
+The recorded interpreter results precede the [single-runtime cleanup](single-runtime-plan.md).
 
 ## Fixture and Numeric Contract
 

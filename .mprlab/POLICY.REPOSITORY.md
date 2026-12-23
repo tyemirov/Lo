@@ -64,7 +64,7 @@ Preserve these rules when shared templates or skills propose different instructi
 
 ## Dependency Injection In Integration Tests
 
-- In a selected integration check, inject the dependency that creates a hard-to-reproduce condition, such as a timeout or unusual response.
+- In an integration test, inject the dependency that creates a hard-to-reproduce condition, such as a timeout or unusual response.
 - Keep the product logic and component interactions under test real. Assert the result through the boundary under test.
 - Model provider behavior with a local protocol implementation and keep its state inside Lo. Report actual provider connectivity as unverified.
 
@@ -109,7 +109,7 @@ This baseline does not authorize removal of stored releases, credentials, or dep
 
 ## Test-Driven Development
 
-- Start with a focused unit test of the requested behavior. If the behavior depends on a real boundary, select a separate check for that boundary. Run the applicable check before implementation or configuration changes.
+- Start with a focused unit test of the requested behavior. Add each integration test that the mandatory test coverage rules require. Run the applicable check before implementation or configuration changes.
 - For new business behavior, write a unit test that fails because the behavior is absent. For a defect, write a regression test at the smallest layer that reproduces the failure and confirm its cause before the fix.
 - For a behavior change, add or update tests of the changed contract through the relevant entry point.
 - For a refactor, run relevant existing coverage first. Add characterization tests for behavior that lacks coverage.
@@ -119,9 +119,9 @@ This baseline does not authorize removal of stored releases, credentials, or dep
 
 - Make fast, deterministic, in-process unit tests the base of the test pyramid. Run unit tests as the routine behavior suite during development and CI. Control time, randomness, and external effects.
 - Derive unit test cases from expected business behavior. Name the scenario and assert its observable outcome through the unit's callable interface. Cover expected successes, rejections, edge cases, invariants, and meaningful failures.
-- Aim for 100% code coverage from the unit suite through tests of expected behavior. Use uncovered lines and branches to identify missing scenarios. Add tests for uncovered scenarios with a defined, observable outcome.
-- Select a one-off integration check when the task needs evidence from real component interactions, such as transport, persistence, or dependency wiring. Use deterministic infrastructure and local protocol implementations with their state stored inside Lo.
-- Select a one-off end-to-end check when the task needs evidence for a critical caller workflow through real entry points. Keep integration and end-to-end checks in separately selected validation runs.
+- Reach 100% unit coverage of new and changed code, and aim for 100% across the unit suite, through tests of expected behavior. Use uncovered lines and branches to identify missing scenarios. Add tests for uncovered scenarios with a defined, observable outcome.
+- Write the integration tests that the mandatory test coverage rules require. Use deterministic infrastructure and local protocol implementations with their state stored inside Lo.
+- Select a one-off end-to-end check when the task needs evidence for a critical caller workflow through real entry points. Keep integration and end-to-end suites runnable through their own targets.
 - Apply the Lo repository boundary to every check. Use local provider simulations for acceptance and report actual provider connectivity as unverified.
 
 ### Dependency Injection And Test Doubles
@@ -132,8 +132,8 @@ This baseline does not authorize removal of stored releases, credentials, or dep
 
 ## Validation
 
-Tests provide implementation evidence. Task completion also requires applicable independent reviews, authorization, and selected CI gates.
-The repository policy owns CI selection. Global instructions own final-CI timing.
+Tests provide implementation evidence. Task completion also requires applicable independent reviews and authorization.
+The mandatory full CI authority controls when full CI runs.
 
 - Use repository-native test targets and the smallest meaningful scope for the changed contract.
 - Preserve the failing test and its passing result after the change.
@@ -142,15 +142,15 @@ The repository policy owns CI selection. Global instructions own final-CI timing
 - Use production observations and diagnostics to inform test design.
 - Keep release, publication, deployment, and benchmark execution separate from implementation validation and issue closure.
 - Reuse passing results while the tested state remains unchanged, regardless of whether they ran locally or in CI.
-- Run full CI when the user explicitly selects it or the repository policy requires it. A repository requirement counts as explicit selection.
-- Read any Repository CI Requirements section in this policy when selecting CI. Maintain that local section in `.mprlab/POLICY.REPOSITORY.md` so shared validation rules continue to receive updates.
-- Run selected full CI at the final checkpoint after all other authorized work, review findings, acceptance checks, and documentation are complete.
-- Use equivalent successful pull-request CI when it supplies all selected checks. Wait for the selected gate before merge or completion.
+- Run full CI only as the mandatory full CI authority allows. A repository requirement does not select it.
+- Read any Repository CI Requirements section in this policy for the contents of the gate and the focused targets. Maintain that local section in `.mprlab/POLICY.REPOSITORY.md` so shared validation rules continue to receive updates.
+- Only the primary agent starts full CI that the user requests. Run it once, after all other authorized work, review findings, acceptance checks, and documentation are complete.
+- Use a passing pull-request unit-test result as unit-suite evidence before merge.
 - When the user prohibits full CI, finish the authorized work with focused checks and report the omitted run. Apply the prohibition to commands, wrappers, delegated work, and actions that trigger CI automatically. If a separate delivery control requires a passing result and none applies, keep its gated delivery pending.
-- Use focused checks to correct failures. Repeat selected full CI only at the next final checkpoint after corrections and all other work are complete.
+- When full CI fails, correct the failure with focused checks. Rerun delivery only when the user's authorization covers the corrected source. Rerun full CI that the user requested only after all corrections are complete.
 - Run `make verify` only when the user explicitly selects the complete qualification lane.
 - For documentation and governance, use the applicable document, schema, and normalizer contract checks and review changed prose.
-- When a change needs real browser, service, or CLI evidence, select a focused boundary check for the task. Record the contract and result separately from routine unit validation.
+- When a change needs browser or end-to-end evidence beyond its required integration tests, select a focused check for the task. Record the contract and result separately from routine unit validation.
 - For read-only work, report source facts and existing test evidence and run only checks necessary for the requested analysis.
 - Keep reproduction evidence and any expected failing regression-test result in the task's ignored directory until the task ends.
 
@@ -219,6 +219,6 @@ Apply the Lo repository boundary throughout; external publication, deployment, i
 
 ## Repository CI Requirements
 
-Implementation changes require final full CI. Reuse equivalent successful pull-request CI for unchanged validated inputs or run `make ci` locally at the selected final checkpoint.
+Run full CI only when the user names it in the current request. Use focused checks for all other work.
 For documentation and governance guidance changes, run the applicable document and Governor checks and review changed prose.
 Apply the Lo repository boundary to all checks, review evidence, caches, and child-process output.

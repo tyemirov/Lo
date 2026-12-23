@@ -1,0 +1,9 @@
+flow NoShare(error: Error) -> Int {
+    return 0
+}
+
+flow Share(total: Int, people: Int) -> Int onError NoShare {
+    return Math.div(total, people)
+}
+
+return List.new(Share(120, 4), Share(120, 0))

@@ -30,9 +30,8 @@ The [device guide](native-devices.md) defines native device resources, Metal bui
 F017 supplies the complete installed distribution, including the Linux compiler host.
 I011 owns language qualification after removal of Go generation.
 
-Current corpus, offline, component, and CI checks passed.
-Performance qualification and final review remain pending.
-These development commands do not close the installed-distribution acceptance criterion.
+I011 completed corpus, offline, component, and performance qualification on October 23, 2026.
+These development commands do not replace installed-distribution acceptance.
 
 ## Prepare And Build
 
@@ -44,6 +43,25 @@ Cargo receives only the declared build environment.
 Preparation rejects compiler flag, wrapper, and profile overrides from the caller.
 The build receipt records the runtime source digest and the declared environment.
 Make keeps caches and temporary files inside Lo.
+
+Each pinned archive has one source, and that source retains superseded versions:
+
+| Inputs | Source |
+| --- | --- |
+| LLVM | GitHub release assets |
+| Rust | Versioned Rust distribution files |
+| Debian libraries and headers | Dated Debian snapshot |
+| Linux kernel | Versioned Alpine release directory |
+| QEMU and its libraries | Homebrew bottles in GitHub Container Registry, addressed by SHA-256 |
+
+The [platform lock](../tools/nativeruntime/platform.lock.json) pins the Debian, Alpine, and Homebrew archives.
+Its QEMU entries use the macOS 26 bottles and include only the libraries that QEMU loads.
+Preparation verifies the SHA-256 digest and byte count of every archive.
+A missing, truncated, or altered archive stops preparation with the archive name and URL.
+Preparation does not try a second source.
+
+A changed platform pin requires a fresh preparation directory.
+Preparation and the runtime build reject a directory whose receipt records different platform pins.
 
 1. Prepare the pinned Rust, LLVM, platform, and software guest inputs:
 

@@ -295,7 +295,7 @@ A selected design or issue does not establish implementation support.
 
 | Planned feature | Design or issue |
 | --- | --- |
-| NVIDIA tensor arithmetic and kernels | F009 and the [training design](docs/training-extension-design.md#nvidia-backend-contract) |
+| NVIDIA tensor arithmetic and kernels | P010, F009, and the [training design](docs/training-extension-design.md#nvidia-backend-contract) |
 | Deferred device execution and complete NVIDIA training acceptance | F010 and I001 |
 | Mixed-precision training | F011 |
 | Modules, explicit visibility, user-defined records, tagged variants, generics, and packages | P006 and F018 through F021 |

@@ -3,9 +3,8 @@
 P009 selects one compiled execution architecture for Lo.
 The Go frontend compiles Lo programs through LLVM.
 The Rust native runtime supplies application operations and resource ownership.
-I014 through I018 implement this plan.
+I014 through I018 implemented this plan and closed on November 2, 2026.
 The source now contains one Rust application runtime.
-The final stack validation controls issue closure.
 
 ## Selected Command Boundary
 
