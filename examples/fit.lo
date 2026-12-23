@@ -1,0 +1,41 @@
+flow Loss(
+    x: Tensor<FP32>,
+    y: Tensor<FP32>,
+    model: Record{w: Tensor<FP32>}
+) -> Tensor<FP32>! {
+    miss = Tensor.sub(Tensor.matmul(x, model.w), y)
+    return Tensor.mean(Tensor.mul(miss, miss), List.new(0, 1))
+}
+
+flow Step(
+    x: Tensor<FP32>,
+    y: Tensor<FP32>,
+    state: Optimizer.SGD.State<Record{w: Tensor<FP32>}>,
+    index: Int
+) -> Optimizer.SGD.State<Record{w: Tensor<FP32>}>! {
+    model = Parameters.values(state.parameters)
+    slope = Autodiff.grad(model, x, y, Loss)
+    change = Gradients.new(state.parameters, slope.gradients)
+    return Optimizer.SGD.step(state, change)
+}
+
+flow Count(index: Int) -> Record{value: Int, next_state: Int} {
+    next = Math.add(index, 1)
+    return Record.new(value: index, next_state: next)
+}
+
+flow Train() -> Tensor<FP32>! {
+    points = List.new(0.0, 1.0, 1.0, 1.0, 2.0, 1.0, 3.0, 1.0)
+    x = Tensor.new(points, List.new(4, 2))
+    y = Tensor.new(List.new(1.0, 3.0, 5.0, 7.0), List.new(4, 1))
+    w = Tensor.new(List.new(0.0, 0.0), List.new(2, 1))
+    guess = Parameters.new(Record.new(w: w))
+    config = Optimizer.SGD.Config.new(0.1)
+    start = Optimizer.SGD.State.new(guess, config)
+    trained = List.unfold(0, 500, Count)
+        |> List.fold(start, x, y, Step)
+    model = Parameters.values(trained.parameters)
+    return model.w
+}
+
+return Train()

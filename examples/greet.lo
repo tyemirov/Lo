@@ -1,0 +1,15 @@
+flow Greet(request: HTTP.Request) -> HTTP.Response! {
+    name = JSON.decode(request.body)
+        |> JSON.get("name")
+        |> JSON.string()
+    reply = String.concat("Hello, ", name, "!\n")
+    return HTTP.Response.Text.new(200, reply)
+}
+
+flow Reject(error: Error) -> HTTP.Response {
+    reason = String.concat(error.kind, "\n")
+    return HTTP.Response.Text.new(400, reason)
+}
+
+server = HTTP.Server.new(8080, Greet, Reject)
+commit server
