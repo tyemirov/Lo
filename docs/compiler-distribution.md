@@ -110,6 +110,11 @@ All repository commands keep their state under Lo's `_scratch/` directory.
 5. Run the tool checks with `make test-compiler-distribution-tools`.
 6. Run installed acceptance with `make test-compiler-distributions`.
 
+Package input preparation downloads LLVM from GitHub release assets and the Debian packages and sources from one dated Debian snapshot.
+The [dependency inventory](evidence/native-runtime-abi/linux-host-dependencies.json) pins the Debian files.
+A missing, truncated, or altered archive stops preparation with the archive name and URL.
+A retry requests a rejected download again. Remove an altered archive from `downloads/` before a retry.
+
 The repository supplies the canonical kernel library and source manifest in `runtime/metal`.
 The runtime producer verifies their provenance before it builds the Metal archive.
 The [Metal guide](native-metal.md#developer-preparation) defines kernel checks and reproduction after source changes.
