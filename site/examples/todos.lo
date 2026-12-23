@@ -1,0 +1,20 @@
+flow IsTodo(line: String) -> Bool {
+    return String.starts_with(line, "TODO")
+}
+
+flow AppendLine(text: String, line: String) -> String {
+    return String.concat(text, line, "\n")
+}
+
+flow CollectTodos(source: File.Path, output: File.Path) -> Int! {
+    todos = File.read(source)
+        |> String.FromBytes.new()
+        |> String.lines()
+        |> List.filter(IsTodo)
+    text = List.fold(todos, "", AppendLine)
+    report = File.Write.new(output, Bytes.new(text))
+    commit report
+    return List.length(todos)
+}
+
+return CollectTodos(File.Path.new("notes.txt"), File.Path.new("todos.txt"))

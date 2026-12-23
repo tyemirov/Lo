@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lo: see what a program will do before you run it</title>
+<meta name="description" content="Lo is a typed language for AI agents and the people who check their work. See the files, ports, devices and commands a program can use before it runs.">
+<link rel="icon" href="owl.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&family=Atkinson+Hyperlegible+Next:wght@400;600;800&display=swap">
+<style>
+:root {
+  --night: #081B33;
+  --night-raised: #102A4C;
+  --signal: #21A8F3;
+  --sky: #7DD3FC;
+  --moon: #E6F0FF;
+  --haze: #A9BEDB;
+  --ice: #F1F7FE;
+  --ink: #0B1F3A;
+  --ink-soft: #435875;
+  --link: #0A5FA3;
+  --stop: #FF9A8B;
+  --go: #7BE3B5;
+  --text: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --code: "Atkinson Hyperlegible Mono", ui-monospace, Menlo, monospace;
+  --line: 1.5rem;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--ice); color: var(--ink); font: 400 1.125rem/1.55 var(--text); }
+h1, h2, h3, p, ul, pre, fieldset, figure { margin: 0; padding: 0; }
+h1, h2, h3 { font-weight: 800; letter-spacing: -0.02em; text-wrap: balance; }
+h2 { font-size: clamp(2rem, 1.4rem + 2.2vw, 3rem); line-height: 1.08; }
+h3 { font-size: 1.625rem; line-height: 1.15; }
+a { color: var(--link); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--signal); outline-offset: 3px; border-radius: 3px; }
+.wrap { width: min(72rem, 100% - 3rem); margin-inline: auto; }
+pre { font: 400 0.9375rem/var(--line) var(--code); overflow-x: auto; tab-size: 4; }
+code { font-family: var(--code); font-size: 0.94em; white-space: nowrap; }
+pre code { font-size: inherit; white-space: inherit; }
+
+.night { background: var(--night); color: var(--moon); }
+.night a { color: var(--sky); }
+
+.bar { display: flex; align-items: center; gap: 1.75rem; padding-block: 1.25rem; }
+.brand { display: flex; align-items: center; gap: 0.5rem; margin-right: auto; color: #fff; font-size: 1.75rem; font-weight: 800; letter-spacing: -0.03em; text-decoration: none; }
+.night .brand { color: #fff; }
+.brand svg { width: 2.1rem; height: 2.75rem; color: var(--moon); }
+.bar a:not(.brand) { color: var(--moon); text-decoration: none; }
+.bar a:not(.brand):hover { text-decoration: underline; }
+
+.pitch { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 3rem; align-items: end; padding-block: 1.25rem 2.25rem; }
+h1 { grid-column: 1 / -1; font-size: clamp(2.5rem, 1.5rem + 4vw, 4.25rem); line-height: 1.02; letter-spacing: -0.035em; max-width: 17ch; color: #fff; }
+.pitch p { margin-top: 1.25rem; max-width: 40rem; font-size: 1.25rem; line-height: 1.5; color: var(--moon); }
+.actions { display: flex; gap: 0.75rem; }
+.button { display: inline-block; padding: 0.7rem 1.25rem; border-radius: 6px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.night .button { background: var(--sky); color: var(--night); }
+.night .button:hover { background: #fff; }
+.night .button.plain { background: none; color: var(--moon); box-shadow: inset 0 0 0 1.5px #3C5A82; }
+.night .button.plain:hover { box-shadow: inset 0 0 0 1.5px var(--sky); }
+
+.plan { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 22rem; column-gap: 5rem; padding-bottom: 4rem; }
+.plan-code pre { overflow: visible; }
+.row { display: block; min-height: var(--line); white-space: pre; }
+.row::before { content: attr(data-n); display: inline-block; width: 1.5rem; margin-right: 1.25rem; text-align: right; color: #54709A; user-select: none; }
+.plan-side { position: relative; }
+.steps { border: 0; min-width: 0; }
+.steps legend { padding: 0; margin-bottom: 0.6rem; color: var(--haze); }
+.steps label { display: flex; align-items: center; gap: 0.75rem; padding: 0.3rem 0; cursor: pointer; font-weight: 600; line-height: 1.3; }
+.steps label:hover { color: var(--sky); }
+.steps input { appearance: none; flex: none; width: 1rem; height: 1rem; margin: 0; border: 2px solid var(--signal); border-radius: 50%; background: var(--night); cursor: pointer; }
+.steps input:checked { background: var(--sky); border-color: var(--sky); box-shadow: 0 0 0 4px rgb(33 168 243 / 0.3); }
+.steps label:has(input:checked) { color: #fff; }
+.effects { list-style: none; }
+.effect { padding-left: 1.75rem; line-height: 1.35; }
+.effect b { display: block; font-size: 1.25rem; font-weight: 800; color: #fff; }
+.effect span { color: var(--haze); }
+.effect::before { content: ""; position: absolute; left: 0; top: 0.35rem; width: 1rem; height: 1rem; border: 2.5px solid var(--state, var(--sky)); border-radius: 50%; background: var(--fill, var(--night)); }
+.effect { --state: var(--sky); }
+.effect[data-state="stopped"] { --state: var(--stop); --fill: var(--stop); }
+.effect[data-state="stopped"] span { color: var(--stop); }
+.effect[data-state="allowed"] { --state: var(--go); --fill: var(--go); }
+.effect[data-state="allowed"] span { color: var(--go); }
+.effect[data-state="unreached"] { --state: #54709A; }
+.wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.wires path { fill: none; stroke: var(--wire); stroke-width: 2; stroke-linejoin: round; transition: stroke 0.25s; }
+.wires circle { fill: var(--wire); transition: fill 0.25s; }
+.shells { grid-column: 1 / -1; margin-top: 2rem; min-height: 9.5rem; }
+
+.shell { background: var(--night-raised); color: var(--moon); border-radius: 6px; padding: 1.1rem 1.35rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.night .shell { background: var(--night-raised); }
+.shell .cmd { color: #fff; font-weight: 600; }
+.shell .cmd::before { content: "$ "; color: var(--signal); font-weight: 400; }
+.note { margin-top: 0.6rem; font-size: 1rem; color: var(--haze); }
+
+.kw { color: var(--sky); } .str { color: #FFD59E; } .op { color: var(--signal); } .num { color: #FFD59E; }
+.commit { color: var(--night); background: var(--sky); border-radius: 3px; padding: 0 0.2em; margin: 0 -0.2em; font-weight: 600; }
+
+section { padding-block: clamp(4rem, 8vw, 6.5rem) 0; }
+.lead { margin-top: 1rem; max-width: 40rem; font-size: 1.25rem; line-height: 1.5; color: var(--ink-soft); }
+
+.example { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 1.5rem 3.5rem; align-items: start; margin-top: 4rem; }
+.example > pre { padding: 1.5rem 1.6rem; background: #fff; border-radius: 6px; }
+.example > div { position: sticky; top: 1.5rem; }
+.example p { margin-top: 0.75rem; color: var(--ink-soft); }
+.example .shell { margin-top: 1.5rem; }
+.day .kw { color: var(--link); font-weight: 600; } .day .str, .day .num { color: #8A4A00; } .day .op { color: #0B6CAE; }
+.day .commit { color: #fff; background: var(--link); }
+
+.setup { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 3rem 3.5rem; margin-top: 2.5rem; align-items: start; }
+.setup h3 + p, .setup p + p { margin-top: 0.75rem; }
+.setup p, .setup li { color: var(--ink-soft); }
+.setup ul { margin-top: 0.75rem; padding-left: 1.15rem; }
+.setup li::marker { color: var(--signal); }
+.copybox { position: relative; margin-top: 1.25rem; }
+.copybox .shell { padding-right: 6.5rem; }
+.copy { position: absolute; top: 0.75rem; right: 0.75rem; padding: 0.35rem 0.8rem; border: 0; border-radius: 4px; background: var(--sky); color: var(--night); font: 600 1rem/1.4 var(--text); cursor: pointer; }
+.copy:hover { background: #fff; }
+.setup .step + .step { margin-top: 2.5rem; }
+
+.today { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 3.5rem; margin-top: 2.5rem; }
+.today ul { margin-top: 0.75rem; padding-left: 0; list-style: none; }
+.today li { padding: 0.55rem 0 0.55rem 1.9rem; position: relative; }
+.today li::before { content: ""; position: absolute; left: 0.15rem; top: 1rem; width: 0.8rem; height: 0.8rem; border: 2.5px solid var(--signal); border-radius: 50%; }
+.today .done li::before { background: var(--signal); }
+.today li:not(:last-child)::after { content: ""; position: absolute; left: calc(0.55rem - 1px); top: 1.95rem; bottom: -0.85rem; width: 2px; background: #BFDDF5; }
+
+footer { margin-top: clamp(4rem, 8vw, 6.5rem); padding-block: 2.5rem; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; align-items: center; }
+footer .brand { font-size: 1.4rem; }
+
+@media (max-width: 66rem) {
+  .plan { grid-template-columns: minmax(0, 1fr); row-gap: 2rem; }
+  .plan-side { order: -1; }
+  .plan-code { overflow-x: auto; margin-inline: -1.5rem; padding-inline: 1.5rem; }
+  .wires { display: none; }
+  .effects { display: grid; gap: 1rem; margin-top: 1.5rem; }
+  .effect { position: relative; }
+  .shells { order: -1; margin-top: 0; min-height: 11rem; }
+  .row[data-effect] { background: linear-gradient(90deg, rgb(33 168 243 / 0.28), transparent); }
+  .example, .setup { grid-template-columns: minmax(0, 1fr); }
+  .example > div { order: -1; position: static; }
+}
+@media (max-width: 44rem) {
+  body { font-size: 1.0625rem; }
+  .pitch { grid-template-columns: minmax(0, 1fr); }
+  .actions { margin-top: 1.5rem; flex-wrap: wrap; }
+  .today { grid-template-columns: minmax(0, 1fr); }
+  .bar { gap: 1.1rem; }
+  .bar .wide { display: none; }
+  pre { font-size: 0.8125rem; --line: 1.35rem; }
+  .example > pre { margin-inline: -1.5rem; border-radius: 0; }
+  .copybox .shell { padding: 3.5rem 1.1rem 1.1rem; }
+}
+@media (min-width: 66.01rem) {
+  .js .effect { position: absolute; left: 0; right: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .wires path, .wires circle { transition: none; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="owl" viewBox="118 78 276 388">
+    <line x1="176.00" y1="130.00" x2="176.00" y2="405.00" stroke="#7DD3FC" stroke-width="1.40" stroke-dasharray="4.00 10.00" opacity="0.35"/>
+    <line x1="256.00" y1="130.00" x2="256.00" y2="405.00" stroke="#7DD3FC" stroke-width="1.40" stroke-dasharray="4.00 10.00" opacity="0.35"/>
+    <line x1="336.00" y1="130.00" x2="336.00" y2="405.00" stroke="#7DD3FC" stroke-width="1.40" stroke-dasharray="4.00 10.00" opacity="0.35"/>
+    <line x1="132.00" y1="92.00" x2="190.00" y2="135.00" stroke="currentColor" stroke-width="4.80" stroke-linecap="round" opacity="0.92"/>
+    <line x1="190.00" y1="135.00" x2="256.00" y2="155.00" stroke="currentColor" stroke-width="4.80" stroke-linecap="round" opacity="0.92"/>
+    <line x1="256.00" y1="155.00" x2="322.00" y2="135.00" stroke="currentColor" stroke-width="4.80" stroke-linecap="round" opacity="0.92"/>
+    <line x1="322.00" y1="135.00" x2="380.00" y2="92.00" stroke="currentColor" stroke-width="4.80" stroke-linecap="round" opacity="0.92"/>
+    <line x1="132.00" y1="92.00" x2="150.00" y2="258.00" stroke="currentColor" stroke-width="4.80" stroke-linecap="round" opacity="0.92"/>
+    <line x1="380.00" y1="92.00" x2="362.00" y2="258.00" stroke="currentColor" stroke-width="4.80" stroke-linecap="round" opacity="0.92"/>
+    <line x1="190.00" y1="135.00" x2="176.00" y2="190.00" stroke="currentColor" stroke-width="4.80" stroke-linecap="round" opacity="0.92"/>
+    <line x1="176.00" y1="190.00" x2="232.00" y2="190.00" stroke="#21A8F3" stroke-width="4.80" stroke-linecap="round" opacity="0.72"/>
+    <line x1="232.00" y1="190.00" x2="256.00" y2="155.00" stroke="#21A8F3" stroke-width="4.80" stroke-linecap="round" opacity="0.72"/>
+    <line x1="322.00" y1="135.00" x2="336.00" y2="190.00" stroke="currentColor" stroke-width="4.80" stroke-linecap="round" opacity="0.92"/>
+    <line x1="336.00" y1="190.00" x2="280.00" y2="190.00" stroke="#21A8F3" stroke-width="4.80" stroke-linecap="round" opacity="0.72"/>
+    <line x1="280.00" y1="190.00" x2="256.00" y2="155.00" stroke="#21A8F3" stroke-width="4.80" stroke-linecap="round" opacity="0.72"/>
+    <line x1="232.00" y1="190.00" x2="256.00" y2="210.00" stroke="#21A8F3" stroke-width="4.80" stroke-linecap="round" opacity="0.72"/>
+    <line x1="280.00" y1="190.00" x2="256.00" y2="210.00" stroke="#21A8F3" stroke-width="4.80" stroke-linecap="round" opacity="0.72"/>
+    <line x1="256.00" y1="210.00" x2="256.00" y2="330.00" stroke="#21A8F3" stroke-width="4.80" stroke-linecap="round" opacity="0.72"/>
+    <line x1="150.00" y1="258.00" x2="188.00" y2="315.00" stroke="#21A8F3" stroke-width="4.80" stroke-linecap="round" opacity="0.72"/>
+    <line x1="362.00" y1="258.00" x2="324.00" y2="315.00" stroke="#21A8F3" stroke-width="4.80" stroke-linecap="round" opacity="0.72"/>
+    <line x1="176.00" y1="190.00" x2="150.00" y2="258.00" stroke="currentColor" stroke-width="4.80" stroke-linecap="round" opacity="0.92"/>
+    <line x1="336.00" y1="190.00" x2="362.00" y2="258.00" stroke="currentColor" stroke-width="4.80" stroke-linecap="round" opacity="0.92"/>
+    <line x1="188.00" y1="315.00" x2="256.00" y2="330.00" stroke="#21A8F3" stroke-width="4.80" stroke-linecap="round" opacity="0.72"/>
+    <line x1="256.00" y1="330.00" x2="324.00" y2="315.00" stroke="#21A8F3" stroke-width="4.80" stroke-linecap="round" opacity="0.72"/>
+    <line x1="188.00" y1="315.00" x2="208.00" y2="390.00" stroke="#21A8F3" stroke-width="4.80" stroke-linecap="round" opacity="0.72"/>
+    <line x1="324.00" y1="315.00" x2="304.00" y2="390.00" stroke="#21A8F3" stroke-width="4.80" stroke-linecap="round" opacity="0.72"/>
+    <line x1="256.00" y1="330.00" x2="208.00" y2="390.00" stroke="#21A8F3" stroke-width="4.80" stroke-linecap="round" opacity="0.72"/>
+    <line x1="256.00" y1="330.00" x2="304.00" y2="390.00" stroke="#21A8F3" stroke-width="4.80" stroke-linecap="round" opacity="0.72"/>
+    <line x1="208.00" y1="390.00" x2="256.00" y2="452.00" stroke="currentColor" stroke-width="4.80" stroke-linecap="round" opacity="0.92"/>
+    <line x1="304.00" y1="390.00" x2="256.00" y2="452.00" stroke="currentColor" stroke-width="4.80" stroke-linecap="round" opacity="0.92"/>
+    <line x1="208.00" y1="390.00" x2="304.00" y2="390.00" stroke="currentColor" stroke-width="4.80" stroke-linecap="round" opacity="0.92"/>
+    <circle cx="204.00" cy="190.00" r="35.00" fill="#FFFFFF" stroke="currentColor" stroke-width="4.80"/>
+    <circle cx="204.00" cy="190.00" r="16.00" fill="#21A8F3" opacity="0.22"/>
+    <circle cx="204.00" cy="190.00" r="10.00" fill="#081B33"/>
+    <circle cx="197.00" cy="182.00" r="4.00" fill="#FFFFFF" opacity="0.95"/>
+    <circle cx="308.00" cy="190.00" r="35.00" fill="#FFFFFF" stroke="currentColor" stroke-width="4.80"/>
+    <circle cx="308.00" cy="190.00" r="16.00" fill="#21A8F3" opacity="0.22"/>
+    <circle cx="308.00" cy="190.00" r="10.00" fill="#081B33"/>
+    <circle cx="301.00" cy="182.00" r="4.00" fill="#FFFFFF" opacity="0.95"/>
+    <polygon points="244.00,218.00 256.00,244.00 268.00,218.00" fill="currentColor" opacity="0.95"/>
+    <circle cx="132.00" cy="92.00" r="5.00" fill="currentColor" stroke="currentColor" stroke-width="3.12"/>
+    <circle cx="380.00" cy="92.00" r="5.00" fill="currentColor" stroke="currentColor" stroke-width="3.12"/>
+    <circle cx="190.00" cy="135.00" r="5.00" fill="currentColor" stroke="currentColor" stroke-width="3.12"/>
+    <circle cx="322.00" cy="135.00" r="5.00" fill="currentColor" stroke="currentColor" stroke-width="3.12"/>
+    <circle cx="256.00" cy="155.00" r="5.00" fill="currentColor" stroke="currentColor" stroke-width="3.12"/>
+    <circle cx="176.00" cy="190.00" r="5.00" fill="currentColor" stroke="currentColor" stroke-width="3.12"/>
+    <circle cx="232.00" cy="190.00" r="7.00" fill="#FFFFFF" stroke="#21A8F3" stroke-width="3.12"/>
+    <circle cx="280.00" cy="190.00" r="7.00" fill="#FFFFFF" stroke="#21A8F3" stroke-width="3.12"/>
+    <circle cx="336.00" cy="190.00" r="5.00" fill="currentColor" stroke="currentColor" stroke-width="3.12"/>
+    <circle cx="256.00" cy="210.00" r="5.00" fill="currentColor" stroke="currentColor" stroke-width="3.12"/>
+    <circle cx="150.00" cy="258.00" r="5.00" fill="currentColor" stroke="currentColor" stroke-width="3.12"/>
+    <circle cx="362.00" cy="258.00" r="5.00" fill="currentColor" stroke="currentColor" stroke-width="3.12"/>
+    <circle cx="188.00" cy="315.00" r="7.00" fill="#FFFFFF" stroke="#21A8F3" stroke-width="3.12"/>
+    <circle cx="256.00" cy="330.00" r="7.00" fill="#FFFFFF" stroke="#21A8F3" stroke-width="3.12"/>
+    <circle cx="324.00" cy="315.00" r="7.00" fill="#FFFFFF" stroke="#21A8F3" stroke-width="3.12"/>
+    <circle cx="208.00" cy="390.00" r="5.00" fill="currentColor" stroke="currentColor" stroke-width="3.12"/>
+    <circle cx="304.00" cy="390.00" r="5.00" fill="currentColor" stroke="currentColor" stroke-width="3.12"/>
+    <circle cx="256.00" cy="452.00" r="5.00" fill="currentColor" stroke="currentColor" stroke-width="3.12"/>
+  </symbol>
+</svg>
+
+<div class="night">
+  <header class="wrap bar">
+    <a class="brand" href="#top" id="top"><svg aria-hidden="true"><use href="#owl"/></svg>Lo</a>
+    <a href="#examples">Examples</a>
+    <a href="#install">Install</a>
+    <a class="wide" href="https://github.com/tyemirov/Lo/blob/master/docs/README.md">Docs</a>
+    <a href="https://github.com/tyemirov/Lo">GitHub</a>
+  </header>
+
+  <main class="wrap">
+    <div class="pitch">
+      <h1>See what a program will do before you run it</h1>
+      <p>Lo is a typed language for AI agents and the people who check their work. The compiler reports the files, ports, devices and commands a program can use. Each one stays blocked until you allow it.</p>
+      <div class="actions">
+        <a class="button" href="#install">Install Lo</a>
+        <a class="button plain" href="https://github.com/tyemirov/Lo/blob/master/docs/getting-started.md">Write a first program</a>
+      </div>
+    </div>
+
+    <div class="plan" id="plan">
+      <div class="plan-code"><pre tabindex="0" aria-label="todos.lo source code"><code id="plan-source" data-source="examples/todos.lo">flow IsTodo(line: String) -&gt; Bool {
+    return String.starts_with(line, "TODO")
+}
+
+flow AppendLine(text: String, line: String) -&gt; String {
+    return String.concat(text, line, "\n")
+}
+
+flow CollectTodos(source: File.Path, output: File.Path) -&gt; Int! {
+    todos = File.read(source)
+        |&gt; String.FromBytes.new()
+        |&gt; String.lines()
+        |&gt; List.filter(IsTodo)
+    text = List.fold(todos, "", AppendLine)
+    report = File.Write.new(output, Bytes.new(text))
+    commit report
+    return List.length(todos)
+}
+
+return CollectTodos(File.Path.new("notes.txt"), File.Path.new("todos.txt"))</code></pre></div>
+      <div class="plan-side">
+        <fieldset class="steps">
+          <legend>An agent wrote this. What happens if you</legend>
+          <label><input type="radio" name="step" value="0" checked>read its plan first</label>
+          <label><input type="radio" name="step" value="1">run it and allow nothing</label>
+          <label><input type="radio" name="step" value="2">allow reading</label>
+          <label><input type="radio" name="step" value="3">allow reading and writing</label>
+        </fieldset>
+        <ul class="effects" aria-live="polite">
+          <li class="effect" data-line="10"><b>Reads notes.txt</b><span>Known before it runs</span></li>
+          <li class="effect" data-line="16"><b>Writes todos.txt</b><span>Known before it runs</span></li>
+        </ul>
+      </div>
+      <svg class="wires" aria-hidden="true"></svg>
+      <div class="shells" aria-live="polite">
+        <div class="shell-step">
+          <pre class="shell" data-check="todos-inspect"><span class="cmd">lo inspect todos.lo</span>
+capabilities:
+  p1 File.read known "notes.txt" … at todos.lo:10:23
+  p2 File.write known "todos.txt" … at todos.lo:15:29</pre>
+          <p class="note">Part of the report. When a path depends on data, the report marks it as dynamic instead of guessing.</p>
+        </div>
+        <div class="shell-step">
+          <pre class="shell" data-check="todos-none"><span class="cmd">./todos run</span>
+runtime.capability-denied: File.read "/work/notes.txt" has no host capability</pre>
+          <p class="note">It stopped at the first file it was not allowed to open.</p>
+        </div>
+        <div class="shell-step">
+          <pre class="shell" data-check="todos-read"><span class="cmd">./todos run --read-root .</span>
+runtime.capability-denied: File.write "/work/todos.txt" has no host capability (wrote 0 bytes, stage open)</pre>
+          <p class="note">It read your notes, then stopped. No todos.txt was created.</p>
+        </div>
+        <div class="shell-step">
+          <pre class="shell" data-check="todos-both"><span class="cmd">./todos run --read-root . --write-root .</span>
+3
+<span class="cmd">cat todos.txt</span>
+TODO update the changelog
+TODO tag the release
+TODO tell the team</pre>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<section class="wrap day" id="examples">
+  <h2>Small programs that do real work</h2>
+  <p class="lead">Each one is a complete file. We compile and run them to check the output you see here.</p>
+
+  <div class="example">
+    <pre tabindex="0" aria-label="greet.lo source code"><code data-source="examples/greet.lo">flow Greet(request: HTTP.Request) -&gt; HTTP.Response! {
+    name = JSON.decode(request.body)
+        |&gt; JSON.get("name")
+        |&gt; JSON.string()
+    reply = String.concat("Hello, ", name, "!\n")
+    return HTTP.Response.Text.new(200, reply)
+}
+
+flow Reject(error: Error) -&gt; HTTP.Response {
+    reason = String.concat(error.kind, "\n")
+    return HTTP.Response.Text.new(400, reason)
+}
+
+server = HTTP.Server.new(8080, Greet, Reject)
+commit server</code></pre>
+    <div>
+      <h3>Answer JSON over HTTP</h3>
+      <p>Read a field, send a reply, and turn any bad request into a clear 400. The port opens only if you pass <code>--listen</code>.</p>
+      <pre class="shell" data-check="greet"><span class="cmd">./greet serve --listen 8080</span>
+listening 127.0.0.1:8080
+<span class="cmd">curl -d '{"name": "Ada"}' localhost:8080</span>
+Hello, Ada!
+<span class="cmd">curl -d '{"title": "Dr"}' localhost:8080</span>
+JSON.FieldAbsent</pre>
+    </div>
+  </div>
+
+  <div class="example">
+    <pre tabindex="0" aria-label="fit.lo source code"><code data-source="examples/fit.lo">flow Loss(
+    x: Tensor&lt;FP32&gt;,
+    y: Tensor&lt;FP32&gt;,
+    model: Record{w: Tensor&lt;FP32&gt;}
+) -&gt; Tensor&lt;FP32&gt;! {
+    miss = Tensor.sub(Tensor.matmul(x, model.w), y)
+    return Tensor.mean(Tensor.mul(miss, miss), List.new(0, 1))
+}
+
+flow Step(
+    x: Tensor&lt;FP32&gt;,
+    y: Tensor&lt;FP32&gt;,
+    state: Optimizer.SGD.State&lt;Record{w: Tensor&lt;FP32&gt;}&gt;,
+    index: Int
+) -&gt; Optimizer.SGD.State&lt;Record{w: Tensor&lt;FP32&gt;}&gt;! {
+    model = Parameters.values(state.parameters)
+    slope = Autodiff.grad(model, x, y, Loss)
+    change = Gradients.new(state.parameters, slope.gradients)
+    return Optimizer.SGD.step(state, change)
+}
+
+flow Count(index: Int) -&gt; Record{value: Int, next_state: Int} {
+    next = Math.add(index, 1)
+    return Record.new(value: index, next_state: next)
+}
+
+flow Train() -&gt; Tensor&lt;FP32&gt;! {
+    points = List.new(0.0, 1.0, 1.0, 1.0, 2.0, 1.0, 3.0, 1.0)
+    x = Tensor.new(points, List.new(4, 2))
+    y = Tensor.new(List.new(1.0, 3.0, 5.0, 7.0), List.new(4, 1))
+    w = Tensor.new(List.new(0.0, 0.0), List.new(2, 1))
+    guess = Parameters.new(Record.new(w: w))
+    config = Optimizer.SGD.Config.new(0.1)
+    start = Optimizer.SGD.State.new(guess, config)
+    trained = List.unfold(0, 500, Count)
+        |&gt; List.fold(start, x, y, Step)
+    model = Parameters.values(trained.parameters)
+    return model.w
+}
+
+return Train()</code></pre>
+    <div>
+      <h3>Train a model</h3>
+      <p>Tensors, gradients and optimizers are part of the language. This program sees four points on the line y&nbsp;=&nbsp;2x&nbsp;+&nbsp;1 and works out the 2 and the 1.</p>
+      <pre class="shell" data-check="fit"><span class="cmd">./fit run</span>
+… "values":["2.0000005","0.9999992"] …</pre>
+      <p>Next, watch <a href="https://github.com/tyemirov/Lo/blob/master/docs/xor-neural-network.md">a small network learn XOR</a> on a CPU or an Apple GPU.</p>
+    </div>
+  </div>
+
+  <div class="example">
+    <pre tabindex="0" aria-label="share.lo source code"><code data-source="examples/share.lo">flow NoShare(error: Error) -&gt; Int {
+    return 0
+}
+
+flow Share(total: Int, people: Int) -&gt; Int onError NoShare {
+    return Math.div(total, people)
+}
+
+return List.new(Share(120, 4), Share(120, 0))</code></pre>
+    <div>
+      <h3>Never forget a failure</h3>
+      <p>Division can fail, so Lo makes you say what happens when it does. Here, nobody to share with means a share of 0.</p>
+      <p>Delete <code>onError NoShare</code> and the program no longer compiles:</p>
+      <pre class="shell" data-check="share-broken"><span class="cmd">lo check share.lo</span>
+share.lo:6:12: check.unhandled-failure: fallible value needs a fallible flow or a self-handler</pre>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="install">
+  <h2>Install Lo</h2>
+  <p class="lead">There is no download yet, so for now you build Lo from source. It takes one <code>make</code> command and about four minutes, including a 1.7&nbsp;GB download.</p>
+  <div class="setup">
+    <div>
+      <div class="step">
+        <h3>Build the compiler</h3>
+        <div class="copybox"><pre class="shell"><span class="cmd">git clone https://github.com/tyemirov/Lo.git</span>
+<span class="cmd">cd Lo</span>
+<span class="cmd">make prepare-native-runtime build-native-runtime build</span></pre></div>
+      </div>
+      <div class="step">
+        <h3>Build a program</h3>
+        <div class="copybox"><pre class="shell"><span class="cmd">export LO_BUILD_ROOT="$PWD/_scratch/build-state"</span>
+<span class="cmd">bin/lo build site/examples/share.lo --output share \
+    --toolchain _scratch/native-runtime/distribution/toolchain.json</span>
+<span class="cmd">./share run</span></pre></div>
+      </div>
+    </div>
+    <div>
+      <div class="step">
+        <h3>What you need</h3>
+        <ul>
+          <li>A Mac with Apple silicon and macOS 27</li>
+          <li>Xcode</li>
+          <li>Go 1.27.1 or later</li>
+          <li>Python 3.12 or later</li>
+        </ul>
+      </div>
+      <div class="step">
+        <h3>What your users need</h3>
+        <p>Nothing extra. Each program you build is one native file, about 4&nbsp;MB for these examples on a Mac. Add <code>--target linux/arm64</code> to build for Linux from the same machine.</p>
+      </div>
+      <div class="step">
+        <h3>What we are building next</h3>
+        <p>A single download with everything inside, so installing Lo won't need Go, Python or Xcode. <a href="https://github.com/tyemirov/Lo/blob/master/docs/self-contained-compiler.md">Read the plan</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="status">
+  <h2>Where Lo is today</h2>
+  <p class="lead">Lo is at version 0.4. It is early, it is open, and it is not ready for production.</p>
+  <div class="today">
+    <div class="done">
+      <h3>Works now</h3>
+      <ul>
+        <li>Native programs for Apple silicon Macs and ARM Linux</li>
+        <li>Files, JSON, HTTP servers and clients, command-line apps</li>
+        <li>Running other programs, on macOS</li>
+        <li>Training on a CPU or an Apple GPU</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Not yet</h3>
+      <ul>
+        <li>A ready-made download</li>
+        <li>Your own types, generics and modules</li>
+        <li>A package manager and editor tools</li>
+        <li>NVIDIA GPUs</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer class="night">
+  <div class="wrap">
+    <a class="brand" href="#top"><svg aria-hidden="true"><use href="#owl"/></svg>Lo</a>
+    <a href="https://github.com/tyemirov/Lo/blob/master/docs/README.md">Documentation</a>
+    <a href="https://github.com/tyemirov/Lo/blob/master/specification.md">Language reference</a>
+    <a href="https://github.com/tyemirov/Lo/issues">Report a problem</a>
+    <a href="https://github.com/tyemirov/Lo/blob/master/LICENSE">Apache 2.0 license</a>
+  </div>
+</footer>
+
+<script>
+document.documentElement.classList.add("js");
+
+const TOKEN = /("(?:[^"\\]|\\.)*")|\b(commit)\b|\b(flow|return|onError)\b|(\|>|->)|\b(\d+(?:\.\d+)?)\b/g;
+const KINDS = ["str", "commit", "kw", "op", "num"];
+
+function highlight(text) {
+  const fragment = document.createDocumentFragment();
+  let end = 0;
+  for (const match of text.matchAll(TOKEN)) {
+    fragment.append(text.slice(end, match.index));
+    const span = document.createElement("span");
+    span.className = KINDS[match.slice(1).findIndex((group) => group !== undefined)];
+    span.textContent = match[0];
+    fragment.append(span);
+    end = match.index + match[0].length;
+  }
+  fragment.append(text.slice(end));
+  return fragment;
+}
+
+const planSource = document.getElementById("plan-source");
+for (const code of document.querySelectorAll("code[data-source]")) {
+  const text = code.textContent;
+  if (code !== planSource) { code.replaceChildren(highlight(text)); continue; }
+  code.replaceChildren(...text.split("\n").map((line, index) => {
+    const row = document.createElement("span");
+    row.className = "row";
+    row.dataset.n = index + 1;
+    const body = document.createElement("span");
+    body.append(highlight(line));
+    row.append(body);
+    return row;
+  }));
+}
+
+const STEPS = [
+  [["known", "Known before it runs"], ["known", "Known before it runs"]],
+  [["stopped", "Stopped. Reading was not allowed"], ["unreached", "Never reached"]],
+  [["allowed", "Allowed"], ["stopped", "Stopped. Writing was not allowed"]],
+  [["allowed", "Allowed"], ["allowed", "Allowed. 3 lines written"]],
+];
+const plan = document.getElementById("plan");
+const wires = plan.querySelector(".wires");
+const effects = [...plan.querySelectorAll(".effect")];
+const shells = [...plan.querySelectorAll(".shell-step")];
+const rows = [...planSource.querySelectorAll(".row")];
+for (const effect of effects) rows[effect.dataset.line - 1].dataset.effect = "";
+
+function draw() {
+  wires.replaceChildren();
+  if (getComputedStyle(wires).display === "none") {
+    for (const effect of effects) effect.style.top = "";
+    return;
+  }
+  const origin = plan.getBoundingClientRect();
+  const side = plan.querySelector(".plan-side").getBoundingClientRect();
+  for (const effect of effects) {
+    const line = rows[effect.dataset.line - 1].firstElementChild.getBoundingClientRect();
+    const middle = line.top + line.height / 2;
+    effect.style.top = `${middle - side.top - 14}px`;
+    const y = middle - origin.top;
+    const from = line.right - origin.left + 18;
+    const to = side.left - origin.left;
+    const wire = document.createElementNS(wires.namespaceURI, "g");
+    wire.style.setProperty("--wire", getComputedStyle(effect).getPropertyValue("--state"));
+    const path = document.createElementNS(wires.namespaceURI, "path");
+    path.setAttribute("d", `M${from} ${y} H${to}`);
+    const dot = document.createElementNS(wires.namespaceURI, "circle");
+    dot.setAttribute("cx", from); dot.setAttribute("cy", y); dot.setAttribute("r", 5);
+    wire.append(path, dot);
+    wires.append(wire);
+  }
+}
+
+function show(step) {
+  STEPS[step].forEach(([state, text], index) => {
+    effects[index].dataset.state = state;
+    effects[index].querySelector("span").textContent = text;
+  });
+  shells.forEach((shell, index) => { shell.hidden = index !== step; });
+  draw();
+}
+
+plan.addEventListener("change", (event) => show(Number(event.target.value)));
+new ResizeObserver(draw).observe(plan);
+document.fonts.ready.then(draw);
+show(Number(plan.querySelector("input:checked").value));
+
+for (const box of document.querySelectorAll(".copybox")) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "copy";
+  button.textContent = "Copy";
+  button.addEventListener("click", async () => {
+    const commands = [...box.querySelectorAll(".cmd")].map((command) => command.textContent);
+    try {
+      await navigator.clipboard.writeText(commands.join("\n") + "\n");
+      button.textContent = "Copied";
+    } catch {
+      button.textContent = "Select and copy";
+    }
+    setTimeout(() => { button.textContent = "Copy"; }, 2000);
+  });
+  box.append(button);
+}
+</script>
+</body>
+</html>

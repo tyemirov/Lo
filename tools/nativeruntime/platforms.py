@@ -105,7 +105,7 @@ def prepare_platform(state: Path, download: bool) -> Path:
         if path.suffix == '.deb':
             with tarfile.open(fileobj=io.BytesIO(deb_tar(path))) as source:
                 unpack_tar(source, sysroot)
-        elif path.suffix == '.tbz2':
+        elif path.name.endswith('.bottle.tar.gz'):
             with tarfile.open(path) as source:
                 unpack_tar(source, local(state / 'emulation'), libraries_only=True)
     loader = local(sysroot / 'lib/ld-linux-aarch64.so.1')

@@ -6,6 +6,7 @@ The first delivery surface is [Lo on GitHub](https://github.com/tyemirov/Lo/rele
 ## Current State
 
 The audit on November 4, 2026 found no GitHub releases or release tags.
+A second check on December 22, 2026 found the same state.
 The repository has CI and compiler package construction.
 It has no selected deployment manifest or root `release`, `publish`, and `deploy` targets.
 
@@ -34,6 +35,7 @@ An archive can also supply installation instructions, notices, and source record
 Those records are not compiler runtime dependencies.
 
 Lo owns the exact archive names, variant identities, checksums, source provenance, and version policy.
+Compiler releases use calendar versioning, as the [core policy](../.mprlab/POLICY.md) requires.
 All artifacts in one release use the same selected version and source commit.
 The declared OS baselines remain those in the compiler contract.
 Additional architectures require separate implementation and qualification.

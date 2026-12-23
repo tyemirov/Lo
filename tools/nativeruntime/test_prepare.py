@@ -1,11 +1,19 @@
 """Public preparation CLI integration tests."""
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
+import hashlib
+import http.server
+import json
 import os
 from pathlib import Path
+import re
 import shlex
 import subprocess
 import sys
+import threading
+from urllib.parse import urlsplit
 
 import pytest
 
@@ -41,6 +49,7 @@ def invoke(*arguments: str) -> subprocess.CompletedProcess[str]:
 def test_missing_archives_require_explicit_download(missing_state: Path) -> None:
     result = invoke('--state', str(missing_state))
     assert result.returncode == 1
+    assert 'llvm.tar.xz from https://github.com/llvm/' in result.stderr
     assert 'requires --download' in result.stderr
 
 
@@ -170,7 +179,7 @@ def test_corrupt_pinned_archive_is_rejected(missing_state: Path) -> None:
         (state / 'rustc.tar.xz').write_bytes(b'not the pinned compiler')
         result = invoke('--state', str(state), '--rust-only')
         assert result.returncode == 1
-        assert 'archive does not match pin: rustc.tar.xz' in result.stderr
+        assert 'archive does not match pin: rustc.tar.xz from https://static.rust-lang.org/' in result.stderr
 
 
 def test_preparation_reuses_frozen_compiler_files() -> None:
@@ -291,45 +300,112 @@ def test_metal_bridge_declarations_match_runtime_abi(tmp_path: Path) -> None:
         assert method.types.decode() == encoding, (protocol, selector, method.types)
 
 
-def test_download_failure_identifies_archive_and_url(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
-) -> None:
-    import http.server
-    import json
-    import threading
+PAYLOAD = b'pinned archive payload'
 
-    import prepare as preparation
 
-    assert tmp_path.resolve().is_relative_to(ROOT / '_scratch')
-    requests: list[str] = []
-
-    class MissingArchive(http.server.BaseHTTPRequestHandler):
-        def do_GET(self) -> None:
-            requests.append(self.path)
-            self.send_error(404, 'Missing pinned archive')
-
-        def log_message(self, message: str, *arguments: object) -> None:
-            pass
-
-    server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), MissingArchive)
+@contextmanager
+def archive_server(handler: type[http.server.BaseHTTPRequestHandler]) -> Iterator[str]:
+    """Serve controlled archive responses on a local origin."""
+    server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler)
     thread = threading.Thread(target=server.serve_forever)
     thread.start()
     try:
-        url = f'http://127.0.0.1:{server.server_port}/llvm.tar.xz'
-        lock = tmp_path / 'preparation.lock.json'
-        lock.write_text(json.dumps({'artifacts': [
-            {'archive': 'llvm.tar.xz', 'url': url, 'bytes': 1, 'sha256': '0' * 64},
-        ]}))
-        monkeypatch.setattr(preparation, 'LOCK', lock)
-        monkeypatch.setattr(sys, 'argv', [str(CLI), '--state', str(tmp_path / 'state'), '--download'])
-        assert preparation.main() == 1
-        diagnostic = capsys.readouterr().err
-        assert 'download llvm.tar.xz from ' in diagnostic
-        assert url in diagnostic
-        assert 'HTTP Error 404' in diagnostic
-        assert requests == ['/llvm.tar.xz']
-        assert not (tmp_path / 'state/llvm.tar.xz').exists()
+        yield f'http://127.0.0.1:{server.server_port}'
     finally:
         server.shutdown()
         server.server_close()
         thread.join()
+
+
+def prepare_download(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, url: str) -> int:
+    import prepare as preparation
+
+    assert tmp_path.resolve().is_relative_to(ROOT / '_scratch')
+    lock = tmp_path / 'preparation.lock.json'
+    lock.write_text(json.dumps({'artifacts': [
+        {'archive': 'llvm.tar.xz', 'url': url, 'bytes': len(PAYLOAD), 'sha256': hashlib.sha256(PAYLOAD).hexdigest()},
+    ]}))
+    monkeypatch.setattr(preparation, 'LOCK', lock)
+    monkeypatch.setattr(sys, 'argv', [str(CLI), '--state', str(tmp_path / 'state'), '--download'])
+    return preparation.main()
+
+
+@pytest.mark.parametrize(('status', 'declared', 'body', 'reason'), [
+    pytest.param(404, 0, b'', 'HTTP Error 404', id='missing'),
+    pytest.param(200, len(PAYLOAD), PAYLOAD[:4], 'does not match pin', id='truncated'),
+    pytest.param(200, len(PAYLOAD), PAYLOAD[::-1], 'does not match pin', id='altered'),
+])
+def test_download_failure_identifies_archive_and_url(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+    status: int, declared: int, body: bytes, reason: str,
+) -> None:
+    requests: list[str] = []
+
+    class RejectedArchive(http.server.BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            requests.append(self.path)
+            self.send_response(status)
+            self.send_header('Content-Length', str(declared))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, message: str, *arguments: object) -> None:
+            pass
+
+    with archive_server(RejectedArchive) as origin:
+        url = f'{origin}/llvm.tar.xz'
+        assert prepare_download(tmp_path, monkeypatch, url) == 1
+    diagnostic = capsys.readouterr().err
+    assert 'llvm.tar.xz' in diagnostic
+    assert url in diagnostic
+    assert reason in diagnostic
+    assert requests == ['/llvm.tar.xz']
+    assert not (tmp_path / 'state/llvm.tar.xz').exists()
+
+
+def test_registry_authorization_stays_at_the_registry(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+) -> None:
+    import prepare as preparation
+
+    requests: list[tuple[str, str | None]] = []
+
+    class Registry(http.server.BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            requests.append((self.path, self.headers.get('Authorization')))
+            if self.path == '/blob':
+                self.send_response(307)
+                self.send_header('Location', '/storage')
+                self.send_header('Content-Length', '0')
+                self.end_headers()
+                return
+            self.send_response(200)
+            self.send_header('Content-Length', str(len(PAYLOAD)))
+            self.end_headers()
+            self.wfile.write(PAYLOAD)
+
+        def log_message(self, message: str, *arguments: object) -> None:
+            pass
+
+    monkeypatch.setitem(preparation.HOST_AUTHORIZATION, '127.0.0.1', 'Bearer anonymous')
+    with archive_server(Registry) as origin:
+        # The accepted payload is not an LLVM archive, so preparation stops after the verified download.
+        assert prepare_download(tmp_path, monkeypatch, f'{origin}/blob') == 1
+    capsys.readouterr()
+    assert requests == [('/blob', 'Bearer anonymous'), ('/storage', None)]
+    assert (tmp_path / 'state/llvm.tar.xz').read_bytes() == PAYLOAD
+
+
+def test_platform_archives_use_retained_locations() -> None:
+    pins = json.loads(CLI.with_name('platform.lock.json').read_text())['artifacts']
+    assert len({pin['archive'] for pin in pins}) == len(pins)
+    for pin in pins:
+        location = urlsplit(pin['url'])
+        assert location.scheme == 'https', pin['url']
+        if location.hostname == 'ghcr.io':
+            assert location.path.endswith('/blobs/sha256:' + pin['sha256']), pin['url']
+        elif location.hostname == 'snapshot.debian.org':
+            assert re.match(r'/archive/debian/\d{8}T\d{6}Z/pool/', location.path), pin['url']
+        else:
+            assert location.hostname == 'dl-cdn.alpinelinux.org', pin['url']
+            assert re.match(r'/alpine/v[\d.]+/releases/aarch64/netboot-\d+\.\d+\.\d+/', location.path), pin['url']

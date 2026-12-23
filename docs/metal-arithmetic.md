@@ -25,7 +25,7 @@ It also implements the current VJPs, stop-gradient, shared gradient contribution
 Parameters, gradients, moments, beta powers, and internal constants stay on Metal between explicit transfers.
 Earlier tensors and optimizer states retain their values.
 
-The interpreter and generated runtime use the same typed operation descriptors and shape planner.
+The Rust runtime submits typed operation descriptors through the native Metal bridge.
 Unsupported operations and profiles fail before output allocation or command submission.
 Each submitted operation uses one synchronous command.
 The command completes before dependent computation, publication, or a subsequent observable effect.

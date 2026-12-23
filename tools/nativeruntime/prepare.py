@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import sys
 import tarfile
+from urllib.parse import urlsplit
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -19,6 +20,8 @@ RUST_COMPONENTS = {'rustfmt.tar.xz': 'rustfmt-preview', 'rustc.tar.xz': 'rustc',
                    'rust-std-linux.tar.xz': 'rust-std-aarch64-unknown-linux-gnu'}
 LLVM_TOOLS = ('clang-21', 'llc', 'opt', 'lld', 'llvm-dwarfdump', 'llvm-nm',
               'llvm-ar', 'llvm-readobj', 'llvm-objdump')
+# The registry serves public bottles only to requests that carry its anonymous bearer value.
+HOST_AUTHORIZATION = {'ghcr.io': 'Bearer QQ=='}
 LLVM_ALIASES = {'clang': 'clang-21', 'ld64.lld': 'lld', 'ld.lld': 'lld'}
 
 
@@ -56,23 +59,32 @@ def pin_file(path: Path) -> dict[str, str]:
     return {'path': str(path.relative_to(ROOT)), 'sha256': digest(path)}
 
 
+def verify_archive(path: Path, pin: dict[str, object]) -> None:
+    if path.stat().st_size != pin['bytes'] or digest(path) != pin['sha256']:
+        raise ValueError(f"archive does not match pin: {pin['archive']} from {pin['url']}")
+
+
 def archive(state: Path, pin: dict[str, object], download: bool) -> Path:
     path = local(state / str(pin['archive']))
-    if not path.exists():
-        if not download:
-            raise ValueError(f'missing pinned archive {path}; preparation requires --download')
-        temporary = local(path.with_suffix(path.suffix + '.download'))
-        request = urllib.request.Request(str(pin['url']), headers={'User-Agent': 'Lo-native-runtime-preparation'})
-        try:
-            with urllib.request.urlopen(request, timeout=120) as response, temporary.open('wb') as output:
-                shutil.copyfileobj(response, output)
-        except OSError as error:
-            raise ValueError(f"download {path.name} from {pin['url']}: {error}") from error
-        if temporary.stat().st_size != pin['bytes'] or digest(temporary) != pin['sha256']:
-            raise ValueError(f'download does not match pin: {path.name}')
-        temporary.replace(path)
-    if path.stat().st_size != pin['bytes'] or digest(path) != pin['sha256']:
-        raise ValueError(f'archive does not match pin: {path.name}')
+    if path.exists():
+        verify_archive(path, pin)
+        return path
+    url = str(pin['url'])
+    if not download:
+        raise ValueError(f'missing pinned archive {path} from {url}; preparation requires --download')
+    temporary = local(path.with_suffix(path.suffix + '.download'))
+    request = urllib.request.Request(url, headers={'User-Agent': 'Lo-native-runtime-preparation'})
+    authorization = HOST_AUTHORIZATION.get(urlsplit(url).hostname or '')
+    if authorization is not None:
+        # The registry redirects to signed storage, which must not receive this header.
+        request.add_unredirected_header('Authorization', authorization)
+    try:
+        with urllib.request.urlopen(request, timeout=120) as response, temporary.open('wb') as output:
+            shutil.copyfileobj(response, output)
+    except OSError as error:
+        raise ValueError(f'download {path.name} from {url}: {error}') from error
+    verify_archive(temporary, pin)
+    temporary.replace(path)
     return path
 
 

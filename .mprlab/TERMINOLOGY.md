@@ -411,7 +411,7 @@ Give each term one meaning. Use the same term for the same concept in all docume
 - `immutable value`: A value whose contents cannot change after construction.
 - `invariant`: A property that all values of an internal compiler representation must satisfy.
 - `inspection report`: Static information about the behavior and resource requirements of a checked Lo program.
-- `interpreter`: The component that evaluates a checked Lo execution graph.
+- `interpreter`: The Go component that evaluated a checked Lo execution graph before I018 removed it.
 - `IR`: The intermediate representation of a Lo program as a typed execution graph.
 - `lexer`: The compiler component that converts source bytes into tokens.
 - `lexical scope`: The source region that determines which declarations a name can reference.

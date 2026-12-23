@@ -32,7 +32,7 @@ This file gives backend rules for Go code. Obey root `AGENTS.md` and `.mprlab/PO
 
 - Apply the test pyramid in `.mprlab/POLICY.md`.
 - Use table-driven unit tests for business cases that share setup and differ in inputs or expected outcomes.
-- Select one-off integration tests through HTTP, CLI, or public package entry points when the task needs evidence from real component interactions.
+- Write the required integration tests through HTTP, CLI, or public package entry points.
 - Before tests, configure temporary directories and all Go caches inside Lo.
 - Use `t.TempDir()` only when its resolved directory stays inside Lo.
 - Verify that child processes preserve these directories and cannot select an external cache.

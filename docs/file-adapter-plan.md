@@ -5,6 +5,7 @@ The [design](file-adapter-design.md) defines their current contracts.
 The [mac-cleanup plan](mac-cleanup-plan.md) records the complete application and its acceptance.
 The [shared adapter plan](adapter-plan.md) controls future adapter changes.
 The completed stages below record the earlier File workflow acceptance.
+Their interpreter results precede the [single-runtime cleanup](single-runtime-plan.md).
 The nominal target and receipt update passed final stack CI.
 
 ## Contents
@@ -13,7 +14,7 @@ The nominal target and receipt update passed final stack CI.
 - [Implemented stages](#implemented-stages)
 - [Acceptance matrix](#acceptance-matrix)
 - [Validation](#validation)
-- [Remaining scope](#remaining-scope)
+- [Application scope](#application-scope)
 
 ## Scope and Ownership
 

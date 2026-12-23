@@ -47,7 +47,7 @@ This distinction does not change their implementation requirements.
 | Updates | Pure SGD and AdamW transitions with explicit state. | Training need | F007 |
 | Iteration | Existing named callbacks and `List.fold`. | Existing foundation | I001 |
 | Device effects | Resource boundaries separate from reads and commit activation. | New device decision | F008, F010 |
-| NVIDIA route | Go interpreter, C ABI, cuBLAS GEMM, and precompiled CUDA kernels. | New device decision | F009 |
+| NVIDIA route | C ABI, cuBLAS GEMM, and precompiled CUDA kernels. P010 selects the Rust runtime boundary. | Revision required | P010, F009 |
 | Determinism | Exact results within a fixed numeric profile. Fixed fixture tolerances between profiles. | New device decision | F004, F009, F010, I001 |
 | Validation | Independent arithmetic, real CLI execution, software backend simulation, and CUDA compilation. | New device decision | F009, F010, I001 |
 | First network | Two inputs, two ReLU units, one output, 200 SGD steps. | Selected acceptance case | I001 |
@@ -495,7 +495,7 @@ Software failure injection exercises cleanup when a device operation cannot comp
 The CPU profile is `cpu-fp32-strict`.
 It uses the explicit operation order in this contract without contraction or reassociation.
 Repeated execution with identical inputs produces identical numeric bits.
-The interpreter and native backend must give the same numeric results.
+Native execution must preserve these results.
 
 The NVIDIA profile is `cuda-fp32-pedantic`.
 Its identity includes Lo build, kernels, CUDA libraries, driver, architecture, device SM count, and library configuration.
@@ -592,7 +592,12 @@ If a program explicitly keeps prior states, those states continue to consume the
 
 ### Build and platform selection
 
-F009 selects graph execution in the Go interpreter for the first NVIDIA implementation.
+P010 must revise this section before F009 starts.
+The original P001 decision below uses graph execution in the Go interpreter, cgo, and a Go build tag.
+I018 removed that interpreter and the Go device execution.
+The Rust runtime now supplies the only application execution path.
+
+P001 selected graph execution in the Go interpreter for the first NVIDIA implementation.
 The native CPU backend from F001 does not implement this device contract.
 A narrow C ABI submits validated tensor descriptors to CUDA Runtime and cuBLAS.
 Repository-owned CUDA kernels implement elementwise operations, reductions, layout transforms, derivatives, and optimizer arithmetic.
@@ -858,7 +863,7 @@ F009, F010, F011, and I001 retain their remaining scope.
 | F008 | Grants, explicit transfers, denied access before initialization, allocation limits, and cleanup receipts. |
 | F009 | Pinned CUDA compilation, ABI descriptor tests, independent software execution, and unsupported-profile rejection. |
 | F010 | Out-of-order completion injection, source-order failures, lost contexts, cancellation, and blocked later commits. |
-| I001 | Complete example through parse, check, inspect, and run on CPU and simulation, with fixed numerical gates. |
+| I001 | Complete example through parse, check, inspect, build, and the produced executable on CPU and simulation, with fixed numerical gates. |
 | F011 | A reviewed precision extension after I001, then its own numerical and state-transition evidence. |
 
 Each behavior change starts with a failing integration test through the public CLI.
@@ -878,7 +883,7 @@ The selected software operation backend is the required numerical environment.
 An emulator can supply additional evidence when it supports the selected cubin and ABI.
 Unavailable emulator support does not authorize implicit CPU substitution for a CUDA request.
 
-I001 runs `make test-native`, `make test-conformance`, and the final `make ci` at its implementation completion checkpoint.
+I001 runs its affected `make test-native` and `make test-conformance` cases at its implementation completion checkpoint.
 F009 also supplies the documented `make build-cuda` compilation lane.
 The P001 document review does not claim that those future acceptance commands passed.
 
@@ -901,11 +906,12 @@ The separate [Metal implementation plan](metal-backend-plan.md) defines the Appl
 F013 implements the [Metal arithmetic profile](metal-arithmetic.md), derivatives, and optimizers.
 F012, F013, F014, and I002 own that work independently of the NVIDIA implementation sequence below.
 
-No unresolved decision blocks the NVIDIA P1 issues described in this document.
-The following decisions belong to later scope or implementation evidence.
+P010 blocks the NVIDIA P1 issues until it selects a route for the Rust runtime.
+The other decisions below belong to later scope or implementation evidence.
 
 | Item | Status and owner | Required resolution |
 | --- | --- | --- |
+| NVIDIA route, host architecture, and compiler variant | P010 | Select the CUDA boundary in the Rust runtime and its build inputs before F009. |
 | Package artifact hashes and container digest | F009 build evidence | Record exact artifacts for the selected versions before CUDA compilation acceptance. |
 | FP16 and BF16 storage and accumulation | Deferred to F011 | Select formats, casts, master Parameters, and overflow behavior after I001. |
 | Loss scaling and skipped updates | Deferred to F011 | Define complete immutable state transitions before mixed-precision implementation. |
