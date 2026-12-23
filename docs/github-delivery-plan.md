@@ -101,7 +101,7 @@ The installed deployment skill also describes that older model.
 The current Governor template uses the declaration catalogs above.
 F042 must reconcile Lo policy with the admitted Gateway contract before manifest acceptance.
 
-Current Lo policy also prohibits external publication and deployment.
+Current Lo policy also prohibits external publication and deployment, except for the [landing page](../.mprlab/POLICY.md#landing-page-publication).
 F042 must encode the user's GitHub delivery requirement before operational use.
 Keep local task files and validation output inside Lo.
 Limit external changes to the explicitly authorized GitHub delivery operations.

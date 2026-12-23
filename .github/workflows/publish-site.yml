@@ -1,0 +1,66 @@
+name: Publish landing page
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - site/**
+      - .github/workflows/publish-site.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: gh-pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pages: write
+    defaults:
+      run:
+        shell: bash --noprofile --norc -euo pipefail {0}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+        with:
+          # A rerun of an earlier run must not restore an earlier page.
+          ref: master
+
+      - name: Copy site/ to gh-pages
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git fetch --depth=1 origin gh-pages
+          commit="$(git rev-parse FETCH_HEAD)"
+          tree="$(git rev-parse HEAD:site)"
+          if [[ "$tree" != "$(git rev-parse "$commit^{tree}")" ]]; then
+            commit="$(git commit-tree "$tree" -p "$commit" -m "docs: publish the landing page from $(git rev-parse HEAD)")"
+            git push origin "$commit:refs/heads/gh-pages"
+          fi
+          printf 'PAGE_COMMIT=%s\n' "$commit" >> "$GITHUB_ENV"
+
+      - name: Build the page and wait for the result
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest="repos/$GITHUB_REPOSITORY/pages/builds/latest"
+          previous="$(gh api "$latest" --jq .url)"
+          # A push that uses the workflow token does not start a Pages build.
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          for _ in {1..60}; do
+            build="$(gh api "$latest" | jq -r --arg previous "$previous" \
+              'select(.url != $previous) | "\(.status) \(.commit) \(.error.message)"')"
+            case "$build" in
+              "built $PAGE_COMMIT "*) exit 0 ;;
+              "errored $PAGE_COMMIT "*) break ;;
+            esac
+            sleep 10
+          done
+          printf 'The Pages build of %s did not succeed. New build: %s\n' "$PAGE_COMMIT" "${build:-none}" >&2
+          exit 1

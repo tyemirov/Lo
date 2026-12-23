@@ -657,6 +657,7 @@ lo/
 
 After a change to the landing page or its examples, run `make test-site`.
 It compiles and runs each example and compares the source and output with the page.
+After the change merges into `master`, the [publication workflow](.github/workflows/publish-site.yml) updates the [live page](https://tyemirov.net/Lo/).
 
 ## Implementation Roadmap
 

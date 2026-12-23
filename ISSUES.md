@@ -649,6 +649,7 @@ The [implementation design](docs/self-contained-compiler-design.md) owns the arc
   - Preserve sealed source identities, immutable assets, checksums, notices, and corresponding-source obligations.
   - Consume release and publication receipts without manual digest transfer or artifact rebuilds.
   - Use GitHub artifact delivery as the initial deployment target.
+  - Declare the landing page in the manifest, then remove its publication workflow and policy exception.
   - Keep public release operations outside implementation acceptance.
 
   Deliverables:
